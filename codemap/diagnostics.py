@@ -215,6 +215,23 @@ def compiled_modules_diagnostic(graph) -> dict | None:
     }
 
 
+def ambiguous_imports_diagnostic(graph) -> dict | None:
+    imports = ((graph.provenance or {}).get("inputs") or {}).get("ambiguous_imports") or []
+    if not imports:
+        return None
+    sample = "; ".join(
+        f"{item['source']} imports {item['target']} ({', '.join(item['candidates'])})"
+        for item in imports[:5])
+    return {
+        "code": "ambiguous_imports",
+        "severity": WARNING,
+        "imports": imports,
+        "message": f"{len(imports)} ambiguous same-name package import(s): {sample}"
+                   + (" …" if len(imports) > 5 else ""),
+        "consequence": "Dependencies and aliases from ambiguous bindings were omitted.",
+    }
+
+
 def deep_tier_diagnostic(graph) -> dict | None:
     """State the deep tier's noise floor on the artifact itself (R1-C42).
 
@@ -453,7 +470,7 @@ def diagnostics(graph) -> list[dict]:
               unread_inputs_diagnostic(graph), module_count_diagnostic(graph),
               scope_membership_diagnostic(graph), deep_tier_diagnostic(graph),
               incremental_splice_diagnostic(graph), newer_tool_diagnostic(graph),
-              compiled_modules_diagnostic(graph))
+              compiled_modules_diagnostic(graph), ambiguous_imports_diagnostic(graph))
     return [d for d in checks if d is not None]
 
 

@@ -5,6 +5,14 @@ the graph JSON has its own `SCHEMA_VERSION` (`codemap/model.py`), noted per entr
 
 ## [Unreleased]
 
+### Fixed
+- **Same-name package imports in a repository-root build** (R1-C97). Absolute
+  imports can reach a package with the same name as its outer repository
+  directory. When the source spelling reaches two viable targets,
+  the graph records both in an ambiguity diagnostic. Rebuild existing graphs
+  to collect the corrected edges.
+  [Design](docs/design/same_named_root_package.md) and [acceptance](research/bench/r1c97/RESULTS.md).
+
 ## [0.0.52] - 2026-12-01
 
 **MCP answer format 13**, graph schema **0.13**, devkit **v9**.

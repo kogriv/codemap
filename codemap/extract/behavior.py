@@ -29,8 +29,10 @@ from pathlib import Path
 
 import griffe
 
-from codemap.extract.gsource import (NESTED_IMPORT_HINT, flat_known_modules, flat_resolve,
-                                     module_file, module_imports, qualify_target)
+from codemap.extract.gsource import (NESTED_IMPORT_HINT, LayoutBinding, bind_import,
+                                     flat_known_modules, flat_resolve, module_file,
+                                     module_imports, qualify_target, scope_imports,
+                                     source_bindings)
 from codemap.model import BEHAVIOR_CALL_RES, Edge
 
 _BUILTINS = set(vars(__import__("builtins")))
@@ -73,12 +75,14 @@ def add_behavior(graph, griffe_root, target_pkg: str, *, deep: bool = False,
             tree = ast.parse(source)
         except (OSError, SyntaxError):
             continue
-        imports = module_imports(mod, modpath, known_modules)  # R1-C21: flat-aware
+        imports = module_imports(mod, modpath, known_modules, tree=tree)  # R1-C21: flat-aware
         # R1-C30: names a function imports in its own body, gated on the same indented-
         # import rule the structural pass uses — an ordinary module costs no extra walk.
-        local_imports = (_local_import_maps(tree, modpath, fp.name == "__init__.py",
+        is_pkg = fp.name == "__init__.py" or (
+            known_modules.same_name is not None and fp.name == "__init__.pyi")
+        local_imports = (_local_import_maps(tree, modpath, is_pkg,
                                             known_modules)
-                         if NESTED_IMPORT_HINT.search(source) else {})
+                         if known_modules.same_name or NESTED_IMPORT_HINT.search(source) else {})
         modmembers = set(mod.members.keys())
         script = _jedi_script(source, fp, project) if deep else None
         nested: dict[tuple[str, str], dict] = {}
@@ -121,7 +125,7 @@ def add_behavior(graph, griffe_root, target_pkg: str, *, deep: bool = False,
                      _receiver=receiver, _fields=instance_fields):
                 return _resolve(call, modpath, _cp, _im, _mm, _me, reexports, nodes,
                                 receiver=_receiver, instance_fields=_fields)
-            resolve = (_deep_then_fast(graph, script, target_pkg, fast, modpath, known_modules)
+            resolve = (_deep_then_fast(graph, script, target_pkg, fast, modpath, known_modules, fn_imports)
                        if script else fast)
             _process_function(graph, node_id, fnode, resolve,
                               accumulate=node_id in walked_here)
@@ -136,7 +140,7 @@ def add_behavior(graph, griffe_root, target_pkg: str, *, deep: bool = False,
         # above — import-time calls and dispatch tables live here.
         def mod_fast(call, _im=imports, _mm=modmembers):
             return _resolve(call, modpath, "", _im, _mm, {}, reexports, nodes)
-        mod_resolve = (_deep_then_fast(graph, script, target_pkg, mod_fast, modpath, known_modules)
+        mod_resolve = (_deep_then_fast(graph, script, target_pkg, mod_fast, modpath, known_modules, imports)
                        if script else mod_fast)
         # R1-C120/f1: the module is the scope — a factory returning `import_module(...)` and the functions that
         # `getattr` the module it returns are usually different functions of one runner module.
@@ -146,7 +150,7 @@ def add_behavior(graph, griffe_root, target_pkg: str, *, deep: bool = False,
         # R1-C74: class bodies run at import time and were walked by nobody.
         _process_class_bodies(graph, modpath, tree, mod_resolve, imports, modmembers,
                               script, target_pkg, nested, known_modules, reexports,
-                              skip=shadow_skip)
+                              skip=shadow_skip, local_imports=local_imports, is_pkg=is_pkg)
         _emit_nested_calls(graph, nested)
 
 
@@ -174,33 +178,10 @@ def _local_import_maps(tree, modpath: str, is_pkg: bool, known_modules) -> dict[
     call above it. That is the same approximation the module-level map already makes, and
     it errs toward the resolution the reader expects.
     """
-    base = modpath.split(".") if is_pkg else modpath.split(".")[:-1]
-
-    def target_of(node: ast.ImportFrom) -> str:
-        if node.level:
-            anchor = base[:len(base) - (node.level - 1)]
-            return ".".join(anchor + ([node.module] if node.module else []))
-        return node.module or ""
-
     maps: dict[int, dict] = {}
 
     def collect(stmt, into: dict) -> None:
-        if isinstance(stmt, ast.Import):
-            for a in stmt.names:
-                # `import a.b` binds `a` (griffe records the same head→head shape);
-                # `import a.b as c` binds `c` to the full path.
-                bound = a.asname or a.name.split(".")[0]
-                target = a.name if a.asname else a.name.split(".")[0]
-                into[bound] = qualify_target(target, modpath, known_modules)
-        else:
-            target = target_of(stmt)
-            if not target:
-                return
-            for a in stmt.names:
-                if a.name == "*":
-                    continue          # a local star import binds names we cannot name
-                into[a.asname or a.name] = qualify_target(f"{target}.{a.name}",
-                                                          modpath, known_modules)
+        _collect_scope_binding(stmt, modpath, is_pkg, known_modules, into)
 
     def visit(node, chain: dict | None, direct: dict | None) -> None:
         """``chain`` is what nested functions inherit; ``direct`` is where imports at this
@@ -221,6 +202,17 @@ def _local_import_maps(tree, modpath: str, is_pkg: bool, known_modules) -> dict[
 
     visit(tree, None, None)
     return {k: v for k, v in maps.items() if v}
+
+
+def _collect_scope_binding(stmt, modpath, is_pkg, known_modules, imports, *, layout_only=False):
+    layout = getattr(known_modules, "same_name", None)
+    for binding in source_bindings(stmt, modpath, "__init__.py" if is_pkg else ""):
+        if binding.name == "*":
+            continue
+        if layout is not None and layout.applies(binding):
+            bind_import(imports, binding, layout)
+        elif not layout_only:
+            imports[binding.head] = qualify_target(binding.griffe_target, modpath, known_modules)
 
 
 # -- re-exports (R1-C30-f1) --------------------------------------------------
@@ -323,7 +315,15 @@ def _resolve_jedi(call, script, target_pkg, *, modpath="", known_modules=frozens
         return "", "unresolved"
     if not defs:
         return "", "unresolved"
-    names = sorted(d.full_name for d in defs if d.full_name)
+    layout = getattr(known_modules, "same_name", None)
+    names = []
+    for definition in defs:
+        name = definition.full_name
+        if name and layout:
+            name = layout.jedi_target(name, definition.module_path)
+        if name:
+            names.append(name)
+    names.sort()
     internal = [n for n in names
                 if n == target_pkg or n.startswith(target_pkg + ".")]
     if internal:
@@ -534,7 +534,7 @@ def _own_nodes(fnode):
 
 # -- per-function resolution + control ---------------------------------------
 
-def _deep_then_fast(graph, script, target_pkg, fast, modpath, known_modules):
+def _deep_then_fast(graph, script, target_pkg, fast, modpath, known_modules, imports):
     """Deep tier = jedi **union** the name resolver, not jedi instead of it (R1-C26).
 
     The two tiers used to be exclusive: with ``deep=True`` every call went to jedi and the
@@ -549,6 +549,10 @@ def _deep_then_fast(graph, script, target_pkg, fast, modpath, known_modules):
     is better than a name-based guess that might match an internal symbol by coincidence.
     """
     def resolve(call):
+        if getattr(known_modules, "same_name", None) is not None:
+            _, target, _ = _call_import(call.func, imports)
+            if isinstance(target, LayoutBinding):
+                return fast(call)
         target, resolution = _resolve_jedi(call, script, target_pkg,
                                            modpath=modpath, known_modules=known_modules)
         # Fall back when jedi produced nothing emittable: no answer at all, or an internal
@@ -769,6 +773,19 @@ def _constructor_field_types(functions, modpath, nodes, *, postponed: bool) -> d
     return result
 
 
+def _call_import(expr, imports):
+    """Match the longest imported prefix of a direct name or attribute chain."""
+    chain = _attr_chain(expr)
+    if chain is not None:
+        head, parts = chain
+        for size in range(len(parts), -1, -1):
+            bound = ".".join([head, *parts[:size]]) if size else head
+            if bound in imports:
+                return bound, imports[bound], parts[size:]
+    return None, None, ()
+
+
+
 def _resolve(call, modpath, class_prefix, imports, modmembers, members, reexports=None,
              nodes=frozenset(), *, receiver=None, instance_fields=None):
     """Return the target and the route used to resolve an explicit call."""
@@ -777,6 +794,8 @@ def _resolve(call, modpath, class_prefix, imports, modmembers, members, reexport
         name = f.id
         if name in imports:
             tgt = imports[name]
+            if not tgt:
+                return "", "unresolved"
             if _is_internal(tgt, modpath):
                 return _follow_reexport(tgt, reexports or {}, nodes), "imported"
             return tgt, "external"
@@ -808,9 +827,10 @@ def _resolve(call, modpath, class_prefix, imports, modmembers, members, reexport
             target = f"{owner}.{attr}" if owner else None
             if target in nodes and nodes[target].kind == "function":
                 return target, "annotated-field"
-        if chain is not None and chain[0] in imports:
-            head, parts = chain
-            tgt = imports[head]
+        bound, tgt, parts = _call_import(f, imports)
+        if bound is not None:
+            if not tgt:
+                return "", "unresolved"
             if not _is_internal(tgt, modpath):
                 return f"{tgt}.{'.'.join(parts)}", "external"
             # R1-C75 (design ``reexported_class_calls.md``): the head first. A class bound through
@@ -1074,6 +1094,8 @@ def _resolve_name(name, modpath, imports, modmembers, reexports=None, nodes=froz
     ``ast.Name`` minus the call. Only module/imported become edges."""
     if name in imports:
         tgt = imports[name]
+        if not tgt:
+            return None, "unresolved"
         if _is_internal(tgt, modpath):
             return _follow_reexport(tgt, reexports or {}, nodes), "imported"
         return tgt, "external"
@@ -1219,7 +1241,7 @@ def _process_module_level(graph, modpath, tree, resolve, imports, modmembers,
 
 def _process_class_bodies(graph, modpath, tree, resolve, imports, modmembers, script,
                           target_pkg, nested, known_modules=frozenset(), reexports=None,
-                          skip=None) -> None:
+                          skip=None, local_imports=None, is_pkg=False) -> None:
     """Calls in class bodies outside their methods — bases, keywords, decorators, statements.
 
     R1-C74 (design ``call_site_conservation.md`` D1). A class body runs at import time, so a
@@ -1230,7 +1252,7 @@ def _process_class_bodies(graph, modpath, tree, resolve, imports, modmembers, sc
     """
     skip = _shadow_map(tree)[0] if skip is None else skip
 
-    def visit(node, scope, in_function):
+    def visit(node, scope, in_function, lexical_imports):
         for child in ast.iter_child_nodes(node):
             if id(child) in skip:
                 continue
@@ -1238,11 +1260,36 @@ def _process_class_bodies(graph, modpath, tree, resolve, imports, modmembers, sc
                 cscope = scope + [child.name]
                 calls = [n for n in _own_nodes(child) if isinstance(n, ast.Call)]
                 cid = ".".join([modpath, *cscope])
+                class_resolve = None
+                if getattr(known_modules, "same_name", None) is not None:
+                    class_imports = lexical_imports.copy()
+                    body = ast.Module(body=child.body, type_ignores=[])
+                    for stmt in scope_imports(body):
+                        _collect_scope_binding(stmt, modpath, is_pkg, known_modules,
+                                               class_imports, layout_only=True)
+                    body_calls = {id(call) for call in _own_calls(body)}
+
+                    def class_fast(call):
+                        bindings = class_imports if id(call) in body_calls else lexical_imports
+                        return _resolve(call, modpath, "", bindings, modmembers, {},
+                                        reexports, graph.nodes)
+
+                    def class_resolve(call):
+                        if id(call) in body_calls:
+                            return body_resolve(call)
+                        return header_resolve(call)
+
+                    body_resolve = header_resolve = class_fast
+                    if script:
+                        body_resolve = _deep_then_fast(graph, script, target_pkg, class_fast,
+                                                       modpath, known_modules, class_imports)
+                        header_resolve = _deep_then_fast(graph, script, target_pkg, class_fast,
+                                                         modpath, known_modules, lexical_imports)
                 if not in_function and cid in graph.nodes:
                     counts = _new_counts()
                     by_target: dict[str, dict] = {}
                     for call in calls:
-                        target, resolution = resolve(call)
+                        target, resolution = (class_resolve or resolve)(call)
                         if _tally(counts, graph, target, resolution) and target != cid:
                             agg = by_target.setdefault(target, {"resolution": resolution,
                                                                 "shapes": []})
@@ -1256,16 +1303,18 @@ def _process_class_bodies(graph, modpath, tree, resolve, imports, modmembers, sc
                 elif calls:
                     owner = _nearest_owner(graph, modpath, scope)
                     if owner is not None:
-                        _collect_nested_calls(graph, owner, child, modpath, imports, modmembers,
+                        _collect_nested_calls(graph, owner, child, modpath, lexical_imports, modmembers,
                                               script, target_pkg, nested, known_modules,
-                                              reexports, calls=calls)
-                visit(child, cscope, in_function)
+                                              reexports, calls=calls, resolve=class_resolve)
+                visit(child, cscope, in_function, lexical_imports)
             elif isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                visit(child, scope + [child.name], True)
+                fn_imports = (local_imports or {}).get(id(child))
+                visit(child, scope + [child.name], True,
+                      {**imports, **fn_imports} if fn_imports else lexical_imports)
             else:
-                visit(child, scope, in_function)
+                visit(child, scope, in_function, lexical_imports)
 
-    visit(tree, [], False)
+    visit(tree, [], False, imports)
 
 
 def _named_functions_scoped(tree):
@@ -1311,7 +1360,7 @@ def _nearest_owner(graph, modpath, scope) -> str | None:
 
 def _collect_nested_calls(graph, owner, fnode, modpath, imports, modmembers,
                           script, target_pkg, out, known_modules=frozenset(),
-                          reexports=None, calls=None) -> None:
+                          reexports=None, calls=None, resolve=None) -> None:
     """Resolve a non-node function's own calls and stage them under ``owner`` (D3).
 
     ``fnode`` may also be a class nested in a function (R1-C74): its body runs inside the
@@ -1321,8 +1370,9 @@ def _collect_nested_calls(graph, owner, fnode, modpath, imports, modmembers,
         return _resolve(call, modpath, "", imports, modmembers, {}, reexports, graph.nodes)
     # R1-C26: the same union the named-function path uses — a closure's calls must not be
     # resolved by a weaker rule than its neighbours'.
-    resolve = (_deep_then_fast(graph, script, target_pkg, fast, modpath, known_modules)
-               if script is not None else fast)
+    if resolve is None:
+        resolve = (_deep_then_fast(graph, script, target_pkg, fast, modpath, known_modules, imports)
+                   if script is not None else fast)
     counts = graph.nodes[owner].extras.setdefault("calls_nested", _new_counts())
     for call in (calls if calls is not None else _own_calls(fnode)):
         target, resolution = resolve(call)

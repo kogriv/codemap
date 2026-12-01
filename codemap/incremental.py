@@ -51,11 +51,13 @@ Measurement: ``gaps/incremental_noise_persistence_2026-09-02.md``.
 from __future__ import annotations
 
 import copy
+from collections import defaultdict, deque
 from pathlib import Path
 
 from codemap.extract.griffe_extractor import (
     add_behavioral_layer, build_structural, collect_samples, extract,
 )
+from codemap.extract.gsource import has_same_name_package
 from codemap.extract.union import BEHAVIOR_CALL_RES, merge_samples
 from codemap.model import SPLICED_EDGE_TYPES, Graph
 from codemap.provenance import build_provenance, tool_identity
@@ -150,6 +152,8 @@ def _module_indexer(module_ids):
 def _affected_modules(old_graph, new_graph, base_mods, changed_removed, module_of):
     """Modules whose jedi passes must re-run (see module docstring for the rules)."""
     affected = set(base_mods)
+    if any(has_same_name_package(g, g.target) for g in (old_graph, new_graph)):
+        affected.update(_changed_import_sources(old_graph, new_graph))
     # rule (a): a module that freshly imports a changed/added module.
     for e in new_graph.edges:
         if e.type == "imports" and e.target in base_mods:
@@ -167,6 +171,37 @@ def _affected_modules(old_graph, new_graph, base_mods, changed_removed, module_o
                 if src_mod is not None:
                     affected.add(src_mod)
     return affected
+
+
+def _changed_import_sources(old_graph, new_graph):
+    """Revisit unchanged files when their source-layout bindings change."""
+    def ambiguities(graph):
+        inputs = (graph.provenance or {}).get("inputs") or {}
+        return {(item["source"], item["target"], tuple(item["candidates"]))
+                for item in inputs.get("ambiguous_imports", ())}
+
+    def bindings(graph):
+        return {(e.type, e.source, e.target, e.extras.get("as"),
+                 e.extras.get("resolution"), e.extras.get("scope"))
+                for e in graph.edges if e.type in {"imports", "export"}}
+
+    changes = bindings(old_graph) ^ bindings(new_graph)
+    affected = {src for _, src, *_ in changes}
+    affected.update(src for src, *_ in ambiguities(old_graph) ^ ambiguities(new_graph))
+    # A caller can resolve through a facade whose own binding changed, even when
+    # the old final destination and the caller's import both survive.
+    reverse = defaultdict(set)
+    for graph in (old_graph, new_graph):
+        for edge in graph.edges:
+            if edge.type == "imports":
+                reverse[edge.target].add(edge.source)
+    pending = deque(src for kind, src, *_ in changes if kind == "export")
+    visited = set(pending)
+    while pending:
+        for src in reverse[pending.popleft()] - visited:
+            visited.add(src)
+            pending.append(src)
+    return affected | visited
 
 
 def _splice_unaffected(new_graph, old_graph, unaffected, module_of) -> None:

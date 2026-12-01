@@ -1,0 +1,82 @@
+{
+  "namespace": {
+    "deep": {
+      "baseline_outer": [
+        "parcel"
+      ],
+      "candidate_outer": [
+        "parcel.parcel.models.engine"
+      ],
+      "candidate_package": [
+        "parcel.models.engine"
+      ],
+      "collision_splice": true,
+      "competing_targets": [
+        "parcel.models.engine",
+        "parcel.parcel.models.engine"
+      ],
+      "mcp_stats": false,
+      "restored_splice": true,
+      "source_only": true
+    },
+    "fast": {
+      "baseline_outer": [
+        "parcel"
+      ],
+      "candidate_outer": [
+        "parcel.parcel.models.engine"
+      ],
+      "candidate_package": [
+        "parcel.models.engine"
+      ],
+      "collision_splice": true,
+      "competing_targets": [
+        "parcel.models.engine",
+        "parcel.parcel.models.engine"
+      ],
+      "mcp_stats": true,
+      "restored_splice": true,
+      "source_only": true
+    }
+  },
+  "regular": {
+    "deep": {
+      "baseline_outer": [
+        "parcel"
+      ],
+      "candidate_outer": [
+        "parcel.parcel.models.engine"
+      ],
+      "candidate_package": [
+        "parcel.models.engine"
+      ],
+      "collision_splice": true,
+      "competing_targets": [
+        "parcel.models.engine",
+        "parcel.parcel.models.engine"
+      ],
+      "mcp_stats": false,
+      "restored_splice": true,
+      "source_only": true
+    },
+    "fast": {
+      "baseline_outer": [
+        "parcel"
+      ],
+      "candidate_outer": [
+        "parcel.parcel.models.engine"
+      ],
+      "candidate_package": [
+        "parcel.models.engine"
+      ],
+      "collision_splice": true,
+      "competing_targets": [
+        "parcel.models.engine",
+        "parcel.parcel.models.engine"
+      ],
+      "mcp_stats": true,
+      "restored_splice": true,
+      "source_only": true
+    }
+  }
+}

@@ -33,8 +33,9 @@ from codemap.extract.dataflow import add_dataflow
 from codemap.extract.dispatch import (add_dispatch, add_family_links, add_protocol_dispatch,
                                       add_structural_implements)
 from codemap.extract.external import stamp_external_overrides
-from codemap.extract.gsource import (DOTTED_IMPORT_HINT, NESTED_IMPORT_HINT, KnownModules,
-                                     deepest_module, flat_resolve, module_file, module_identity)
+from codemap.extract.gsource import (DOTTED_IMPORT_HINT, NESTED_IMPORT_HINT, deepest_module,
+                                     flat_known_modules, flat_resolve, module_file,
+                                     module_identity, source_bindings)
 from codemap.extract.union import merge_samples
 from codemap.provenance import build_provenance
 from codemap.model import Edge, Graph, Node, check_routes
@@ -52,10 +53,12 @@ class _Walk:
     """What one structural walk accumulates besides nodes and edges."""
 
     external_bases: dict[str, list[str]] = field(default_factory=dict)
-    aliases: list = field(default_factory=list)   # (parent_module, name, target, public)
+    aliases: list = field(default_factory=list)   # (parent_module, name, target, public, line)
     #: (module_id, target_symbol_path, scope) — scope is "module" or, since R1-C29,
     #: "function" for an import written inside a function body.
     imports: list = field(default_factory=list)
+    modules: list = field(default_factory=list)
+    layout_imports: list = field(default_factory=list)
     #: canonical real path → the module id that claimed it (R1-C23/D1, symlink cycles)
     claimed: dict = field(default_factory=dict)
     #: module ids skipped because their file was already read under another name
@@ -256,12 +259,20 @@ def build_structural(package_path: str | Path):
     walk = _Walk()
 
     _collect(graph, root, search_path, module_name, walk)
-    _resolve_edges(graph, module_name, walk.aliases, walk.imports)
+    known = flat_known_modules(graph, module_name,
+                               [obj.canonical_path for obj in walk.modules],
+                               aliases=(f"{mid}.{name}" for mid, name, *_ in walk.aliases),
+                               structural=True)
+    for obj in walk.modules:
+        _collect_imports(obj, walk, known.same_name)
+    ambiguities = _resolve_edges(graph, module_name, walk, known)
     stamp_external_overrides(graph, walk.external_bases, search_path)
     # R1-C23/D2: an input the extractor could not read used to vanish without a word,
     # and the graph then reported on a tree it had not fully seen. Record what was
     # missed *in the artifact*, so a consumer holding only the graph is told.
     graph.provenance = {"inputs": _input_report(graph, pkg_dir, search_path, walk)}
+    if ambiguities:
+        graph.provenance["inputs"]["ambiguous_imports"] = ambiguities
     return graph, root, module_name, search_path
 
 
@@ -450,7 +461,7 @@ def _input_report(graph, pkg_dir: Path, root: Path, walk) -> dict:
     return report
 
 
-def _source_import_targets(module) -> tuple[list[tuple[str, str]], set[str], set[str]]:
+def _source_import_targets(module, layout=None, layout_imports=None):
     """``([(target, scope)], eager targets, griffe heads to drop)`` — the imports griffe's
     module-level map does not carry, the targets it carries correctly, and the entries it
     carries wrongly.
@@ -493,7 +504,9 @@ def _source_import_targets(module) -> tuple[list[tuple[str, str]], set[str], set
         src = module.source
     except Exception:                       # no source (namespace dir, synthetic)
         return [], set(), set()
-    if not (NESTED_IMPORT_HINT.search(src) or DOTTED_IMPORT_HINT.search(src)):
+    if layout is None and not (NESTED_IMPORT_HINT.search(src) or DOTTED_IMPORT_HINT.search(src)):
+        return [], set(), set()
+    if layout is not None and ("import" not in src or module_file(module) is None):
         return [], set(), set()
     try:
         tree = ast.parse(src)
@@ -546,34 +559,42 @@ def _source_import_targets(module) -> tuple[list[tuple[str, str]], set[str], set
                     visit_stmt(stmt, body_scope if body_scope else scope)
                 for stmt in child.orelse:
                     visit_stmt(stmt, else_scope if else_scope else scope)
-            elif isinstance(child, ast.Import):
-                if scope in (None, "type_checking"):
-                    # griffe's map holds these (TYPE_CHECKING included, as module-level)
-                    note_heads(child.names)
-                if scope is not None:
-                    out.extend((a.name, scope) for a in child.names)
-                else:
-                    eager.update(a.name for a in child.names)
-                    # R1-C68: griffe has `a` for `import a.b.c`; the dependency is a.b.c
-                    out.extend((a.name, "module") for a in child.names
-                               if a.asname is None and "." in a.name)
-            elif isinstance(child, ast.ImportFrom):
+            elif isinstance(child, (ast.Import, ast.ImportFrom)):
+                names = child.names
+                if layout is not None:
+                    bindings = list(source_bindings(child, modpath, f.name))
+                    if bindings:
+                        names = []
+                        for alias, binding in zip(child.names, bindings):
+                            if layout.applies(binding):
+                                layout_imports.append((binding, scope, child.lineno))
+                            else:
+                                names.append(alias)
+                if isinstance(child, ast.Import):
+                    if scope in (None, "type_checking"):
+                        note_heads(names)
+                    if scope is not None:
+                        out.extend((a.name, scope) for a in names)
+                    else:
+                        eager.update(a.name for a in names)
+                        out.extend((a.name, "module") for a in names
+                                   if a.asname is None and "." in a.name)
+                    continue
+                if not names:
+                    continue
                 target = resolve(child)
                 if not target:
                     continue
-                star = any(a.name == "*" for a in child.names)
+                star = any(a.name == "*" for a in names)
                 if scope is None:
-                    if star:                 # the D3 case: griffe records nothing
+                    if star:
                         out.append((target, "module"))
                     eager.add(target)
-                    eager.update(f"{target}.{a.name}" for a in child.names if a.name != "*")
+                    eager.update(f"{target}.{a.name}" for a in names if a.name != "*")
                     continue
-                # `from pkg.mod import name` → keep the member paths so the resolver walks
-                # down to the containing module exactly as it does for the module-level
-                # map; the bare target covers a star import and the module itself.
                 out.append((target, scope))
                 out.extend((f"{target}.{a.name}", scope)
-                           for a in child.names if a.name != "*")
+                           for a in names if a.name != "*")
             else:
                 visit(child, scope)
 
@@ -605,38 +626,50 @@ def _type_checking_branches(node: ast.If) -> tuple[str | None, str | None] | Non
     return (None, "type_checking") if negated else ("type_checking", None)
 
 
+def _collect_imports(obj, walk, layout):
+    # R1-C23/D3 (star imports) + R1-C29 (function-local and class-body imports) +
+    # R1-C48 (`if TYPE_CHECKING:`): everything griffe's module-level map does not
+    # carry, or carries under the wrong scope, in one parse.
+    bindings = []
+    nested, eager, dotted_only = (_source_import_targets(obj, layout, bindings)
+                                  if layout else _source_import_targets(obj))
+    replaced = {(b.head, b.griffe_target) for b, scope, _ in bindings
+                if scope in (None, "type_checking")}
+    type_checking = {tgt for tgt, scope in nested if scope == "type_checking"}
+    # R1-C56/D1: a `.pyi` is a declaration — Python never executes it, so *none* of
+    # its imports run, whatever they look like. Recorded as a fourth scope rather
+    # than borrowed from `type_checking`: the mechanism is a different one, and the
+    # cycle classes are named by mechanism.
+    stub = _is_stub(obj)
+    walk.layout_imports.extend((obj.canonical_path, b, scope, line, stub)
+                               for b, scope, line in bindings)
+    for name, tgt in (obj.imports or {}).items():
+        if (name, tgt) in replaced:
+            continue
+        if name == tgt and tgt in dotted_only:
+            # R1-C68/D2: the bound name of `import a.b.c`, not a dependency on `a`;
+            # the full name came from the AST pass above.
+            continue
+        # griffe files an import under `if TYPE_CHECKING:` as module-level; it never
+        # runs. Demote it unless the same target is also imported eagerly (D2).
+        scope = "type_checking" if tgt in type_checking and tgt not in eager else "module"
+        walk.imports.append((obj.canonical_path, tgt, "stub" if stub else scope))
+    for tgt, scope in nested:
+        walk.imports.append((obj.canonical_path, tgt, "stub" if stub else scope))
+
+
 def _collect(graph, obj, root, target_pkg, walk) -> None:
     if obj.kind.value == "module":
         _claim(obj, walk)  # the root claims its own path before any member is walked
         _add_node(graph, obj, root)
-        # R1-C23/D3 (star imports) + R1-C29 (function-local and class-body imports) +
-        # R1-C48 (`if TYPE_CHECKING:`): everything griffe's module-level map does not
-        # carry, or carries under the wrong scope, in one parse.
-        nested, eager, dotted_only = _source_import_targets(obj)
-        type_checking = {tgt for tgt, scope in nested if scope == "type_checking"}
-        # R1-C56/D1: a `.pyi` is a declaration — Python never executes it, so *none* of
-        # its imports run, whatever they look like. Recorded as a fourth scope rather
-        # than borrowed from `type_checking`: the mechanism is a different one, and the
-        # cycle classes are named by mechanism.
-        stub = _is_stub(obj)
-        for name, tgt in (obj.imports or {}).items():
-            if name == tgt and tgt in dotted_only:
-                # R1-C68/D2: the bound name of `import a.b.c`, not a dependency on `a`;
-                # the full name came from the AST pass above.
-                continue
-            # griffe files an import under `if TYPE_CHECKING:` as module-level; it never
-            # runs. Demote it unless the same target is also imported eagerly (D2).
-            scope = "type_checking" if tgt in type_checking and tgt not in eager else "module"
-            walk.imports.append((obj.canonical_path, tgt, "stub" if stub else scope))
-        for tgt, scope in nested:
-            walk.imports.append((obj.canonical_path, tgt, "stub" if stub else scope))
+        walk.modules.append(obj)
     for name, member in obj.members.items():
         if member.is_alias:
             # capture ALL re-exports (public flag kept) — a symbol can be importable
             # via a module without being in its __all__ (e.g. bquant.analysis.zones
             # re-exports analyze_zones but its __all__ lists only the legacy API).
             walk.aliases.append(
-                (obj.canonical_path, name, member.target_path, member.is_public)
+                (obj.canonical_path, name, member.target_path, member.is_public, member.alias_lineno)
             )
             continue
         if member.kind.value not in _NODE_KINDS:
@@ -713,14 +746,13 @@ def _emit_decorated_by(graph, obj) -> None:
 _SCOPE_RANK = {"module": 0, "function": 1, "type_checking": 2, "stub": 3}
 
 
-def _resolve_edges(graph, target_pkg, aliases, imports) -> None:
+def _resolve_edges(graph, target_pkg, walk, known_modules):
+    imports = walk.imports
     module_ids = sorted(
         (n.id for n in graph.nodes.values() if n.kind == "module"), key=len, reverse=True
     )
 
     root_node = graph.nodes.get(target_pkg)
-    known_modules = KnownModules(module_ids, target_pkg if root_node is not None
-                                 and root_node.file is None else None)
     # R1-C72 (design ``flat_inference_in_packages.md`` D1, revised): the flat inference is for
     # a directory that is itself on sys.path. The evidence is a bare import that can only be a
     # sibling — it names a module beside the importer (not the importer itself) and is no
@@ -733,8 +765,39 @@ def _resolve_edges(graph, target_pkg, aliases, imports) -> None:
         and t.split(".", 1)[0] not in sys.stdlib_module_names
         for src, t, _scope in imports
         if not (t == target_pkg or t.startswith(target_pkg + ".")))
-    for parent_module, name, target_path, is_public in aliases:
+    resolved = []
+    alias_bindings = {}
+    stars = {}
+    ambiguities = set()
+    for src, binding, scope, line, stub in walk.layout_imports:
+        dep, target, inferred, candidates = known_modules.same_name.resolve(binding)
+        if candidates:
+            ambiguities.add((src, binding.target, candidates))
+        if dep in known_modules:
+            resolved.append((src, dep, "stub" if stub else scope or "module", inferred))
+        if scope in (None, "type_checking"):
+            if binding.name == "*":
+                stars[src, line] = (binding.target, target, inferred)
+            else:
+                alias_target = target
+                if target and binding.name != binding.head:
+                    alias_target = known_modules.same_name.inner if inferred else target_pkg
+                alias_bindings[src, binding.head, binding.griffe_target, line] = (
+                    alias_target, inferred)
+
+    for parent_module, name, target_path, is_public, line in walk.aliases:
         extras = {"as": name, "public": is_public}
+        binding = alias_bindings.get((parent_module, name, target_path, line))
+        if binding is None and (star := stars.get((parent_module, line))):
+            original, target, inferred = star
+            if target_path.startswith(original + "."):
+                binding = (target + target_path[len(original):] if target else "", inferred)
+        if binding is not None:
+            target_path, inferred = binding
+            if not target_path:
+                continue
+            if inferred:
+                extras["resolution"] = "flat"
         if not (target_path == target_pkg or target_path.startswith(target_pkg + ".")):
             # R1-C30-f1: the same flat-layout blind spot pass B fixes for `imports`, on
             # the re-export side. `from inner import helper` in a flat tree records the
@@ -759,48 +822,35 @@ def _resolve_edges(graph, target_pkg, aliases, imports) -> None:
             extras["resolution"] = "flat"
         graph.add_edge(Edge("export", parent_module, target_path, extras=extras))
 
+    for src_module, target_path, scope in imports:
+        internal = target_path == target_pkg or target_path.startswith(target_pkg + ".")
+        # R1-C21: retry bare names beside the importer when the flat gate applies.
+        if internal:
+            tgt_module = _containing_module(target_path, module_ids)
+        else:
+            tgt_module = _flat_sibling(src_module, target_path, known_modules) if flat_ok else None
+        if tgt_module is not None:
+            resolved.append((src_module, tgt_module, scope, not internal))
+
+    def priority(entry):
+        rank, inferred = _SCOPE_RANK[entry[2]], entry[3]
+        # An eager same-name binding remains eager alongside a type-only exact
+        # statement. Outside this layout retain the original exact-then-flat order.
+        return (rank, inferred) if known_modules.same_name else (inferred, rank)
+
     seen: set[tuple[str, str]] = set()
-    unresolved: list[tuple[str, str, str]] = []
-
-    # R1-C29: module-level entries first, so a pair imported both ways is recorded as
-    # the eager import it is. `scope` only ever *weakens* to "function" for a pair that
-    # has no module-level import at all — the edge says how the dependency is reached at
-    # its earliest, never how it happens to appear last in the walk.
-    ordered = sorted(imports, key=lambda t: _SCOPE_RANK.get(t[2], 0))
-
-    # pass A — package-qualified targets. Exact, and run first so that a pair reachable
-    # both ways is recorded as exact rather than inferred.
-    for src_module, target_path, scope in ordered:
-        if not (target_path == target_pkg or target_path.startswith(target_pkg + ".")):
-            unresolved.append((src_module, target_path, scope))  # external, or flat (B)
-            continue
-        tgt_module = _containing_module(target_path, module_ids)
-        if tgt_module is None or tgt_module == src_module:
-            continue
+    for src_module, tgt_module, scope, inferred in sorted(resolved, key=priority):
         key = (src_module, tgt_module)
-        if key in seen:
+        if tgt_module == src_module or key in seen:
             continue
         seen.add(key)
         extras = {"scope": scope} if scope != "module" else {}
+        if inferred:
+            extras["resolution"] = "flat"
         graph.add_edge(Edge("imports", src_module, tgt_module, extras=extras))
 
-    # pass B — flat layout (R1-C21): sibling modules importing each other by bare name
-    # (`from alpha import X`), which works at runtime because the directory itself is on
-    # sys.path. griffe records the source-literal target, so pass A cannot tell it from
-    # `pandas.DataFrame`. Retry it against the importer's own package — and label it, since
-    # this is an inference about sys.path, not something the source states.
-    for src_module, target_path, scope in (unresolved if flat_ok else ()):  # R1-C72
-        tgt_module = _flat_sibling(src_module, target_path, known_modules)
-        if tgt_module is None or tgt_module == src_module:
-            continue
-        key = (src_module, tgt_module)
-        if key in seen:
-            continue
-        seen.add(key)
-        extras = {"resolution": "flat"}
-        if scope != "module":
-            extras["scope"] = scope
-        graph.add_edge(Edge("imports", src_module, tgt_module, extras=extras))
+    return [{"source": src, "target": target, "candidates": list(candidates)}
+            for src, target, candidates in sorted(ambiguities)]
 
 
 def _flat_sibling(src_module: str, target_path: str, known_modules: set[str]) -> str | None:

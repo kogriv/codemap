@@ -1,0 +1,116 @@
+{
+  "ambiguous_pairs": [],
+  "baseline_outer": {
+    "exact": 1,
+    "missing": [
+      [
+        "diffusion_reward/envs/__init__.py",
+        "diffusion_reward/envs/metaworld.py"
+      ],
+      [
+        "diffusion_reward/envs/adroit.py",
+        "diffusion_reward/envs/wrapper.py"
+      ],
+      [
+        "diffusion_reward/models/video_models/vqdiffusion/distributed/launch.py",
+        "diffusion_reward/models/video_models/vqdiffusion/distributed/distributed.py"
+      ],
+      [
+        "diffusion_reward/models/video_models/vqdiffusion/modeling/codecs/image_codec/vqgan.py",
+        "diffusion_reward/models/codec_models/vqgan/vqgan.py"
+      ],
+      [
+        "diffusion_reward/rl/drqv2/agent.py",
+        "diffusion_reward/rl/drqv2/utils.py"
+      ],
+      [
+        "scripts/train_drqv2.py",
+        "diffusion_reward/envs/__init__.py"
+      ],
+      [
+        "scripts/train_drqv2.py",
+        "diffusion_reward/models/reward_models/__init__.py"
+      ],
+      [
+        "scripts/train_drqv2.py",
+        "diffusion_reward/rl/drqv2/logger.py"
+      ],
+      [
+        "scripts/train_drqv2.py",
+        "diffusion_reward/rl/drqv2/replay_buffer.py"
+      ],
+      [
+        "scripts/train_drqv2.py",
+        "diffusion_reward/rl/drqv2/utils.py"
+      ],
+      [
+        "scripts/train_drqv2.py",
+        "diffusion_reward/rl/drqv2/video.py"
+      ],
+      [
+        "scripts/train_videogpt.py",
+        "diffusion_reward/models/video_models/videogpt/transformer.py"
+      ],
+      [
+        "scripts/train_videogpt.py",
+        "diffusion_reward/models/video_models/videogpt/utils.py"
+      ],
+      [
+        "scripts/train_vqdiffusion.py",
+        "diffusion_reward/models/video_models/vqdiffusion/data/build.py"
+      ],
+      [
+        "scripts/train_vqdiffusion.py",
+        "diffusion_reward/models/video_models/vqdiffusion/distributed/launch.py"
+      ],
+      [
+        "scripts/train_vqdiffusion.py",
+        "diffusion_reward/models/video_models/vqdiffusion/engine/logger.py"
+      ],
+      [
+        "scripts/train_vqdiffusion.py",
+        "diffusion_reward/models/video_models/vqdiffusion/engine/solver.py"
+      ],
+      [
+        "scripts/train_vqdiffusion.py",
+        "diffusion_reward/models/video_models/vqdiffusion/modeling/build.py"
+      ],
+      [
+        "scripts/train_vqdiffusion.py",
+        "diffusion_reward/models/video_models/vqdiffusion/utils/io.py"
+      ],
+      [
+        "scripts/train_vqdiffusion.py",
+        "diffusion_reward/models/video_models/vqdiffusion/utils/misc.py"
+      ],
+      [
+        "scripts/train_vqgan.py",
+        "diffusion_reward/models/codec_models/vqgan/discriminator.py"
+      ],
+      [
+        "scripts/train_vqgan.py",
+        "diffusion_reward/models/codec_models/vqgan/lpips.py"
+      ],
+      [
+        "scripts/train_vqgan.py",
+        "diffusion_reward/models/codec_models/vqgan/utils.py"
+      ],
+      [
+        "scripts/train_vqgan.py",
+        "diffusion_reward/models/codec_models/vqgan/vqgan.py"
+      ]
+    ],
+    "total": 25
+  },
+  "candidate_outer": {
+    "exact": 25,
+    "missing": [],
+    "total": 25
+  },
+  "candidate_package": {
+    "exact": 6,
+    "missing": [],
+    "total": 6
+  },
+  "commit": "1333cadbc885547532b978ac22af9ac9c81c6c18"
+}

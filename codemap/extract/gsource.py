@@ -18,7 +18,9 @@ list, so each site sailed past its own check straight into ``Path(list)``.
 
 from __future__ import annotations
 
+import ast
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 #: A file worth re-parsing for imports griffe's module-level map does not carry: an
@@ -77,7 +79,7 @@ def module_identity(obj) -> str | None:
         return None
 
 
-def module_imports(mod, modpath: str, known_modules) -> dict[str, str]:
+def module_imports(mod, modpath: str, known_modules, *, tree=None) -> dict[str, str]:
     """``mod.imports``, with flat-layout sibling targets package-qualified (R1-C21).
 
     griffe records an import target exactly as the source writes it, so in a flat layout
@@ -92,9 +94,187 @@ def module_imports(mod, modpath: str, known_modules) -> dict[str, str]:
     the importer. The module-level inference stays visible on the corresponding
     ``imports`` edge, which carries ``extras.resolution="flat"``.
     """
-    imports = dict(getattr(mod, "imports", None) or {})
-    return {name: qualify_target(target, modpath, known_modules)
-            for name, target in imports.items()}
+    original = dict(getattr(mod, "imports", None) or {})
+    imports = {name: qualify_target(target, modpath, known_modules)
+               for name, target in original.items()}
+    layout = getattr(known_modules, "same_name", None)
+    if layout is None:
+        return imports
+    fp = module_file(mod)
+    if fp is None:
+        return imports
+    if tree is None:
+        try:
+            tree = ast.parse(mod.source)
+        except (OSError, SyntaxError, ValueError):
+            return imports
+    wildcard_aliases = {}
+    for member in mod.members.values():
+        if member.is_alias and member.wildcard_imported:
+            wildcard_aliases.setdefault(member.alias_lineno, []).append(member)
+    for stmt in scope_imports(tree):
+        for binding in source_bindings(stmt, modpath, fp.name):
+            if not layout.applies(binding):
+                continue
+            if binding.name == "*":
+                _, target, _, candidates = layout.resolve(binding)
+                for alias in wildcard_aliases.get(stmt.lineno, ()):
+                    if alias.target_path.startswith(binding.module + "."):
+                        suffix = alias.target_path[len(binding.module):]
+                        imports[alias.name] = LayoutBinding(target + suffix if target else "")
+                # griffe cannot always expand a star import through a namespace.
+                # Guard names that either source module can supply in that case.
+                for candidate in candidates:
+                    exported = layout.source_modules.get(candidate)
+                    if exported is not None:
+                        for member in exported.members.values():
+                            if member.is_wildcard_exposed and member.name not in mod.members:
+                                imports.setdefault(member.name, LayoutBinding(""))
+                continue
+            # Keep griffe's choice of binding when a different target shadows it.
+            if original.get(binding.head) == binding.griffe_target:
+                bind_import(imports, binding, layout)
+    return imports
+
+
+@dataclass(frozen=True)
+class SourceImport:
+    module: str
+    member: str
+    name: str
+    relative: bool
+
+    @property
+    def target(self):
+        return f"{self.module}.{self.member}" if self.member else self.module
+
+    @property
+    def head(self):
+        return self.name.split(".", 1)[0]
+
+    @property
+    def griffe_target(self):
+        return self.head if "." in self.name else self.target
+
+
+def source_bindings(stmt, modpath: str, filename: str):
+    """Keep the module operand and member suffix of an import separate."""
+    if isinstance(stmt, ast.Import):
+        for alias in stmt.names:
+            yield SourceImport(alias.name, "", alias.asname or alias.name, False)
+        return
+    base = modpath.split(".") if filename in {"__init__.py", "__init__.pyi"} else (
+        modpath.split(".")[:-1])
+    anchor = base[:len(base) - stmt.level + 1] if stmt.level else []
+    module = ".".join(anchor + ([stmt.module] if stmt.module else []))
+    if module:
+        for alias in stmt.names:
+            yield SourceImport(module, "" if alias.name == "*" else alias.name,
+                               alias.asname or alias.name, bool(stmt.level))
+
+
+def scope_imports(tree):
+    """Imports in one lexical scope, including imports inside control statements."""
+    for child in ast.iter_child_nodes(tree):
+        if isinstance(child, (ast.Import, ast.ImportFrom)):
+            yield child
+        elif not isinstance(child, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            yield from scope_imports(child)
+
+
+class SameNameLayout:
+    """The two source-backed interpretations of an import under a namespace root."""
+
+    def __init__(self, graph, root: str, modules, aliases=(), source_modules=None):
+        self.root = root
+        self.inner = f"{root}.{root}"
+        self.modules = modules
+        self.nodes = graph.nodes
+        self.aliases = aliases
+        self.source_modules = source_modules or {}
+
+    def applies(self, binding: SourceImport) -> bool:
+        return binding.module.split(".", 1)[0] == self.root
+
+    def _candidate(self, module, member, *, package_fallback=False):
+        if module not in self.modules:
+            return None
+        target = f"{module}.{member}" if member else module
+        if target in self.modules and target != self.root:
+            return target, target
+        if member and (target in self.nodes or target in self.aliases):
+            return module, target
+        source = self.nodes[module].file
+        if source and member and (package_fallback or Path(source).stem != "__init__"):
+            # A source module can supply a member dynamically. Prefer a known
+            # member or submodule over a package that could supply it dynamically.
+            return module, target
+        return None
+
+    def resolve(self, binding: SourceImport):
+        """Return (dependency, target, inferred, competing graph ids)."""
+        exact = self._candidate(binding.module, binding.member)
+        if binding.relative:
+            # The relative anchor is itself evidence, including a namespace anchor.
+            dependency, target = exact or (binding.module, binding.target)
+            return dependency, target, False, ()
+        shifted_module = f"{self.root}.{binding.module}"
+        shifted = self._candidate(shifted_module, binding.member)
+        if exact is None and shifted is None and binding.member:
+            exact = self._candidate(binding.module, binding.member, package_fallback=True)
+            shifted = self._candidate(shifted_module, binding.member, package_fallback=True)
+        if exact and shifted:
+            candidates = tuple(sorted(target if target in self.nodes else module
+                                      for module, target in (exact, shifted)))
+            return None, "", False, candidates
+        if exact or shifted:
+            dependency, target = exact or shifted
+            return dependency, target, shifted is not None, ()
+        return None, "", False, ()
+
+    def jedi_target(self, name, filepath):
+        """Distinguish two definition IDs using Jedi's source location."""
+        shifted = f"{self.root}.{name}"
+        if name not in self.nodes or shifted not in self.nodes:
+            return name
+        if filepath is not None:
+            for candidate in (name, shifted):
+                module = deepest_module(candidate, self.root, self.modules)
+                source = module_file(self.source_modules.get(module))
+                if source is not None and source.resolve() == Path(filepath).resolve():
+                    return candidate
+        return None
+
+
+class LayoutBinding(str):
+    """A source-checked target, empty when the binding has no supported resolution."""
+
+
+def bind_import(imports, binding, layout):
+    _, target, _, _ = layout.resolve(binding)
+    if binding.name != binding.head:
+        # A dotted import proves the qualified prefix. Keep independent dotted
+        # bindings even though Python exposes them under the same head.
+        if not isinstance(imports.get(binding.head), LayoutBinding):
+            imports[binding.head] = LayoutBinding("")
+    imports[binding.name] = LayoutBinding(target)
+
+
+def has_same_name_package(graph, root: str) -> bool:
+    """Whether a namespace target wraps a source-backed package of the same name."""
+    outer = graph.nodes.get(root)
+    inner_id = f"{root}.{root}"
+    inner = graph.nodes.get(inner_id)
+    if not (outer and outer.kind == "module" and outer.file is None
+            and inner and inner.kind == "module"):
+        return False
+    directory = Path(root, root)
+    if inner.file is not None:
+        return Path(inner.file) == directory / "__init__.py"
+    return any(node.kind == "module" and node.id.startswith(inner_id + ".")
+               and node.file and (source := Path(node.file)).suffix == ".py"
+               and source.parent.is_relative_to(directory)
+               for node in graph.nodes.values())
 
 
 class KnownModules(frozenset):
@@ -107,6 +287,7 @@ class KnownModules(frozenset):
     """
 
     root_anchor: str | None = None
+    same_name: SameNameLayout | None = None
 
     def __new__(cls, ids=(), root_anchor: str | None = None):
         self = super().__new__(cls, ids)
@@ -114,12 +295,26 @@ class KnownModules(frozenset):
         return self
 
 
-def flat_known_modules(graph, core_pkg: str, modules) -> KnownModules:
+def flat_known_modules(graph, core_pkg: str, modules, *, aliases=(), structural=False) -> KnownModules:
     """``known_modules`` for the import map: empty unless the flat inference applies."""
-    if not flat_inference_applies(graph, core_pkg):
+    if not structural and not flat_inference_applies(graph, core_pkg):
         return KnownModules()
     root = graph.nodes.get(core_pkg)
-    return KnownModules(modules, core_pkg if root is not None and root.file is None else None)
+    known = KnownModules(modules, core_pkg if root is not None and root.file is None else None)
+    if has_same_name_package(graph, core_pkg):
+        # Behavioral callers pass the indexed griffe modules. Structural callers
+        # already have the aliases from their walk.
+        source_modules = None
+        if isinstance(modules, dict):
+            aliases = {f"{mid}.{name}" for mid, mod in modules.items()
+                       for name, member in mod.members.items() if member.is_alias}
+            source_modules = modules
+        else:
+            aliases = set(aliases)
+        known.same_name = SameNameLayout(graph, core_pkg,
+                                         {mid for mid in known if mid in graph.nodes},
+                                         aliases, source_modules)
+    return known
 
 
 def deepest_module(path: str, stop: str, known_modules) -> str:

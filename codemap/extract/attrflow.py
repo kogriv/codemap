@@ -42,15 +42,17 @@ from pathlib import Path
 
 from codemap.extract.behavior import (
     _SKIP_RECEIVERS,
+    _call_import,
     _class_members,
     _index_modules,
     _jedi_project,
     _jedi_script,
+    _local_import_maps,
     _named_functions,
     _node_id,
     _own_nodes,
 )
-from codemap.extract.gsource import flat_known_modules, module_file, module_imports
+from codemap.extract.gsource import LayoutBinding, flat_known_modules, module_file, module_imports
 from codemap.model import Edge
 
 
@@ -86,7 +88,10 @@ def add_attrflow(graph, griffe_root, target_pkg: str, *, deep: bool = False,
             tree = ast.parse(source)
         except (OSError, SyntaxError):
             continue
-        imports = module_imports(mod, modpath, known_modules)  # R1-C21: flat-aware
+        imports = module_imports(mod, modpath, known_modules, tree=tree)
+        local_imports = (_local_import_maps(tree, modpath, fp.name in {"__init__.py", "__init__.pyi"},
+                                            known_modules)
+                         if known_modules.same_name else {})
         modmembers = set(mod.members.keys())
         script = _jedi_script(source, fp, project) if deep else None
         for fnode, class_stack in _named_functions(tree):
@@ -94,9 +99,12 @@ def add_attrflow(graph, griffe_root, target_pkg: str, *, deep: bool = False,
             if node_id not in graph.nodes:
                 continue  # nested closure — not a definition node
             members = _class_members(mod, class_stack, modules) if class_stack else {}
+            local = local_imports.get(id(fnode))
+            fn_imports = {**imports, **local} if local else imports
             counts = {"out": 0, "resolved": 0, "unresolved": 0}
             for attr_id, access, resolution in _own_attr_uses(
-                fnode, graph, modpath, members, imports, modmembers, pkg, script
+                fnode, graph, modpath, members, fn_imports, modmembers, pkg, script,
+                known_modules.same_name,
             ):
                 counts["out"] += 1
                 if attr_id is None:
@@ -148,7 +156,7 @@ def _resolve_class(name: str, modpath: str, imports: dict, modmembers: set,
     return None
 
 
-def _own_attr_uses(fnode, graph, modpath, members, imports, modmembers, pkg, script):
+def _own_attr_uses(fnode, graph, modpath, members, imports, modmembers, pkg, script, layout=None):
     """Yield (attr_id | None, access, resolution) for attribute uses in a function body.
 
     ``attr_id is None`` marks an access site we saw but could not resolve to an
@@ -178,10 +186,17 @@ def _own_attr_uses(fnode, graph, modpath, members, imports, modmembers, pkg, scr
 
         if not isinstance(node, ast.Attribute) or id(node) in call_funcs:
             continue
+        if layout:
+            _, target, suffix = _call_import(node, imports)
+            if isinstance(target, LayoutBinding):
+                access = "write" if isinstance(node.ctx, ast.Store) else "read"
+                attr_id = ".".join([target, *suffix]) if target else None
+                yield attr_id if _is_attribute_node(graph, attr_id) else None, access, "class"
+                continue
         recv = node.value
         if not isinstance(recv, ast.Name):
             # obj.attr where obj is itself an expression — deep tier only.
-            yield from _deep_attr(node, graph, pkg, script)
+            yield from _deep_attr(node, graph, pkg, script, layout)
             continue
         access = "write" if isinstance(node.ctx, ast.Store) else "read"
         if recv.id in _SKIP_RECEIVERS:
@@ -203,7 +218,7 @@ def _own_attr_uses(fnode, graph, modpath, members, imports, modmembers, pkg, scr
                     yield None, access, "class"
             else:
                 # obj.field on a local — deep tier resolves the type, else unresolved.
-                yield from _deep_attr(node, graph, pkg, script)
+                yield from _deep_attr(node, graph, pkg, script, layout)
 
 
 def _bound_names(fnode, nodes) -> tuple[set[str], set[str]]:
@@ -316,7 +331,7 @@ def _scope_name_reads(nodes, cls_bound, graph, modpath, imports, modmembers, pkg
             yield tgt, "read"
 
 
-def _deep_attr(node, graph, pkg, script):
+def _deep_attr(node, graph, pkg, script, layout=None):
     """Resolve ``obj.field`` via jedi (deep tier); yield (attr_id | None, access, 'deep').
 
     Infers the **type of the receiver** (``obj`` in ``obj.field``) → its class →
@@ -343,6 +358,8 @@ def _deep_attr(node, graph, pkg, script):
         return
     for t in sorted(types, key=lambda d: d.full_name or ""):
         cls = t.full_name
+        if cls and layout:
+            cls = layout.jedi_target(cls, t.module_path)
         if not cls or not cls.startswith(pkg):
             continue
         attr_id = f"{cls}.{node.attr}"

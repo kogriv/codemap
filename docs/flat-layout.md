@@ -70,6 +70,29 @@ module in it, with an `unread` entry. Now codemap reads it statically with griff
 `pkg.layers` is a module with `file: null`, and the files in it are modules with their real paths.
 A directory or file whose name Python cannot import (`my-dir/`, `a.b.py`) stays `unread`.
 
+### A repository and package with the same name
+
+When `./parcel` has no `__init__.py`, Codemap can infer imports into a direct
+same-named directory `./parcel/parcel` with an `__init__.py` or with `.py` modules
+discovered under that directory. For example, `codemap build ./parcel -o graph.json`
+can resolve an absolute `from parcel.models.engine import ship` to the inner package. The graph keeps
+`parcel.parcel.models.engine` as the module ID and
+`parcel/parcel/models/engine.py` as the source path. Inferred import and export edges
+carry `extras.resolution = "flat"`. Fast and deep builds use the source binding for
+direct calls such as `ship()`.
+An exact discovered namespace module can also be the destination. A dotted module
+operand must exist in the graph for Codemap to infer it.
+
+If both `parcel/models/engine.py` and `parcel/parcel/models/engine.py` supply viable
+targets, the build prints a warning and omits the ambiguous dependency and alias.
+Inspect `provenance.inputs.ambiguous_imports` in the artifact or the `ambiguous_imports`
+diagnostic in `stats` for the importer, literal target and candidate IDs. A relative
+import such as `from .models.engine import ship` inside the inner package keeps its
+source anchor and can still resolve. Use an incremental build after adding or removing
+a conflicting source file to refresh the affected importers, even when those files
+have no edits. Use `--mode full` once to refresh an artifact built before this
+resolution was available.
+
 ## Consumer roots
 
 `--consumer tests` exists so `impact` can answer *"who uses this across the whole repo — core, tests,

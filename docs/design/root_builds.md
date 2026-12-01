@@ -114,7 +114,7 @@ D1 adds modules.
   (`diffusion_reward/diffusion_reward/`). Built from the root, `diffusion_reward.models.x` starts with the target's
   own name, so it is read as package-qualified against the root, where it does not exist. Neither D2 nor D3 sees
   it. It is a common layout (`repo/pkg/`), and the usual way to build it is the inner package, so this goes to
-  the backlog (R1-C97) rather than into this item.
+  [R1-C97](same_named_root_package.md) rather than into this item.
 - An R1-C72 guard patched `behavior.flat_inference_applies` by name. The gate now lives in
   `gsource.flat_known_modules`, and the patch moved with it; the test's meaning is unchanged.
 - E4's first counter scored `from common import config` (a submodule) against `common`. It took the fix's more
