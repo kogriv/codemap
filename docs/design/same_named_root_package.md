@@ -1,6 +1,6 @@
 # Design — absolute imports of a package sharing its repository directory name
 
-**Status:** accepted 2026-12-01, Unreleased. **Backlog:** R1-C97.
+**Status:** accepted 2026-12-01, release 0.0.53. **Backlog:** R1-C97.
 **Gap:** [same_named_root_package](../../gaps/same_named_root_package_2026-12-01.md).
 **Predecessor:** [R1-C94](root_builds.md). **User docs:** [flat layouts](../flat-layout.md).
 **Evidence:** [acceptance replay, corpus and change-set review](../../research/bench/r1c97/RESULTS.md).

@@ -5,6 +5,10 @@ the graph JSON has its own `SCHEMA_VERSION` (`codemap/model.py`), noted per entr
 
 ## [Unreleased]
 
+## [0.0.53] - 2026-12-01
+
+**MCP answer format 13**, graph schema **0.13**, devkit **v9**.
+
 ### Fixed
 - **Same-name package imports in a repository-root build** (R1-C97). Absolute
   imports can reach a package with the same name as its outer repository

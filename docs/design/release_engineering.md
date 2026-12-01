@@ -1343,6 +1343,17 @@ field), schema 0.13, devkit v5 (no template changed). From PyPI, clean venvs, in
 | Russian tail | `devkit init --agents-lang ru` in a tree with a `.js` file | "this repository also has javascript" | "в этом репозитории есть ещё javascript" |
 | version | `codemap --version` | `codemap 0.0.43 · answer format 12 · schema 0.13` | `codemap 0.0.44 · answer format 12 · schema 0.13` |
 
+**0.0.53 — the release check, pre-registered before the upload (2026-12-01).** R1-C97.
+Install the published `codmap[mcp]` wheels for 0.0.52 and 0.0.53 in separate
+environments outside the source checkout. Run `research/bench/r1c97/replay.py`
+with the baseline interpreter, passing the installed 0.0.53 import directory.
+The fast and deep synthetic builds must match the [accepted results](../../research/bench/r1c97/RESULTS.md)
+for the regular and namespace layouts, including incremental conflict add/remove and
+the fast `stats` diagnostic in independent MCP STDIO sessions. Repeat with the
+pinned public checkout and verify 1/25 → 25/25 exact root pairs. Verify version,
+answer format 13, graph schema 0.13 and the unchanged devkit v9 template digest.
+After upgrading, run a full build for graphs affected by R1-C97.
+
 **0.0.52 — the release check, pre-registered before the upload (2026-12-01).** R1-C107.
 Install the published `codmap[mcp]` wheels for 0.0.51 and 0.0.52 in clean
 environments outside the source checkout. Run `research/bench/r1c107/replay.py`
