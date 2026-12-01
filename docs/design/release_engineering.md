@@ -1343,6 +1343,20 @@ field), schema 0.13, devkit v5 (no template changed). From PyPI, clean venvs, in
 | Russian tail | `devkit init --agents-lang ru` in a tree with a `.js` file | "this repository also has javascript" | "в этом репозитории есть ещё javascript" |
 | version | `codemap --version` | `codemap 0.0.43 · answer format 12 · schema 0.13` | `codemap 0.0.44 · answer format 12 · schema 0.13` |
 
+**0.0.52 — the release check, pre-registered before the upload (2026-12-01).** R1-C107.
+Install the published `codmap[mcp]` wheels for 0.0.51 and 0.0.52 in clean
+environments outside the source checkout. Run `research/bench/r1c107/replay.py`
+with the baseline interpreter, passing the installed 0.0.52 import directory
+as the candidate. Verify `codemap --version`, installed devkit v9, and the
+template digest on the new environment. The two test cases must run, and the
+CLI and actual MCP STDIO must agree for fast and deep. On 0.0.52 each test
+reaches only its own handler on two registries sharing the key `status`, also
+through a helper that forwards payload. Heuristic-only `tests` results are
+`low`. The replay records two routes in each tier and zero on 0.0.51. Refresh
+the graph with a full repo-scoped build using the test roots and run
+`codemap devkit update` for the managed instructions. The historical 359/361
+consumer result belongs to a separate replay on its own pinned snapshot.
+
 **0.0.51 — the release check, pre-registered before the upload (2026-11-24).** R1-C106.
 After upload, install both pinned wheels from PyPI in separate clean venvs outside
 the source checkout. With `checkout` set to the absolute path of the release

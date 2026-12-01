@@ -5,6 +5,12 @@ the graph JSON has its own `SCHEMA_VERSION` (`codemap/model.py`), noted per entr
 
 ## [Unreleased]
 
+## [0.0.52] - 2026-12-01
+
+**MCP answer format 13**, graph schema **0.13**, devkit **v9**.
+Run a full repo-scoped build with the usual test consumer roots to collect the
+new named-dispatch edges.
+
 ### Added
 - **Named registry calls in test reachability** (R1-C107). In a full repo graph,
   `tests` and `covers` can follow a literal key to the handler on a source-verified
