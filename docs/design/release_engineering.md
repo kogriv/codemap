@@ -1354,6 +1354,17 @@ pinned public checkout and verify 1/25 → 25/25 exact root pairs. Verify versio
 answer format 13, graph schema 0.13 and the unchanged devkit v9 template digest.
 After upgrading, run a full build for graphs affected by R1-C97.
 
+**0.0.53 published 2026-12-01:** [`codmap` 0.0.53](https://pypi.org/project/codmap/0.0.53/)
+from `2940beb`, tagged `v0.0.53` on GitHub and GitLab. All eight
+[CI jobs](https://github.com/kogriv/codemap/actions/runs/46582235936) passed on that commit.
+Both distributions passed `twine check --strict`. The wheel and sdist downloaded
+from PyPI matched the SHA-256 digests of the release build. In the coordinated
+two-CPU m99 slot, the installed 0.0.53 wheel reproduced the fast and deep synthetic
+results, the MCP STDIO diagnostics and the public replay byte for byte against the
+separate 0.0.52 installation. The public root reached 25/25 exact pairs, from 1/25.
+The installed release reported answer format 13, graph schema 0.13 and the verified
+devkit v9 template digest.
+
 **0.0.52 — the release check, pre-registered before the upload (2026-12-01).** R1-C107.
 Install the published `codmap[mcp]` wheels for 0.0.51 and 0.0.52 in clean
 environments outside the source checkout. Run `research/bench/r1c107/replay.py`
