@@ -1,0 +1,121 @@
+{
+  "baseline": {
+    "deep": {
+      "named_edges": [],
+      "results": [
+        {
+          "covers": [],
+          "handler": "proofregistry.public_status",
+          "test": "tests.test_registry.test_public",
+          "tests": []
+        },
+        {
+          "covers": [],
+          "handler": "proofregistry.admin_status",
+          "test": "tests.test_registry.test_admin",
+          "tests": []
+        }
+      ]
+    },
+    "fast": {
+      "named_edges": [],
+      "results": [
+        {
+          "covers": [],
+          "handler": "proofregistry.public_status",
+          "test": "tests.test_registry.test_public",
+          "tests": []
+        },
+        {
+          "covers": [],
+          "handler": "proofregistry.admin_status",
+          "test": "tests.test_registry.test_admin",
+          "tests": []
+        }
+      ]
+    }
+  },
+  "candidate": {
+    "deep": {
+      "named_edges": [
+        [
+          "tests.test_registry.helper",
+          "proofregistry.public_status"
+        ],
+        [
+          "tests.test_registry.test_admin",
+          "proofregistry.admin_status"
+        ]
+      ],
+      "results": [
+        {
+          "covers": [
+            "proofregistry.public_status"
+          ],
+          "handler": "proofregistry.public_status",
+          "test": "tests.test_registry.test_public",
+          "tests": [
+            [
+              "tests.test_registry.test_public",
+              "low"
+            ]
+          ]
+        },
+        {
+          "covers": [
+            "proofregistry.admin_status"
+          ],
+          "handler": "proofregistry.admin_status",
+          "test": "tests.test_registry.test_admin",
+          "tests": [
+            [
+              "tests.test_registry.test_admin",
+              "low"
+            ]
+          ]
+        }
+      ]
+    },
+    "fast": {
+      "named_edges": [
+        [
+          "tests.test_registry.helper",
+          "proofregistry.public_status"
+        ],
+        [
+          "tests.test_registry.test_admin",
+          "proofregistry.admin_status"
+        ]
+      ],
+      "results": [
+        {
+          "covers": [
+            "proofregistry.public_status"
+          ],
+          "handler": "proofregistry.public_status",
+          "test": "tests.test_registry.test_public",
+          "tests": [
+            [
+              "tests.test_registry.test_public",
+              "low"
+            ]
+          ]
+        },
+        {
+          "covers": [
+            "proofregistry.admin_status"
+          ],
+          "handler": "proofregistry.admin_status",
+          "test": "tests.test_registry.test_admin",
+          "tests": [
+            [
+              "tests.test_registry.test_admin",
+              "low"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "runtime_controls_passed": true
+}

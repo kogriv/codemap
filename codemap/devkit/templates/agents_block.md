@@ -12,8 +12,9 @@ reaches — ask the graph instead of reading files or grepping.
   `source` (MCP), instead of opening a long file.
 - Before changing a public function, a model or a signature → `impact` (MCP). Write the reach (modules,
   callers, tests) into the task or the review.
-- Which tests to run for X → `tests` (MCP). A symbol that is registered under a name and called by a string
-  is not seen through that string: say so rather than conclude it is untested.
+- Which tests to run for X → `tests` (MCP). Dispatch by name, such as calls with computed keys or through
+  framework-managed registries, can be invisible to static analysis. A missing match does not prove
+  the symbol is untested.
 - The shape of the system → `architecture` (MCP) and `communities` (MCP).
 - Before a merge → `git diff main... | codemap review --graph {{graph}}`, and attach the output.
 

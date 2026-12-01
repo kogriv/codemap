@@ -135,8 +135,13 @@ def extract_repo(
     _reroot_files(graph, _rel_to(Path(core).resolve().parent, base))
 
     index = _CoreIndex(graph, core_pkg)
+    test_modules = []
     for path in consumers:
-        _scan_consumer_root(graph, Path(path).resolve(), index, mode, base)
+        _scan_consumer_root(graph, Path(path).resolve(), index, mode, base, test_modules)
+    if test_modules:
+        from codemap.extract.named_dispatch import add_named_dispatch
+
+        add_named_dispatch(graph, base, index, test_modules, _source_for, _consumer_imports)
     for path in docs:
         _scan_doc_root(graph, Path(path).resolve(), index, base)
     # R1-C81 D2 again: consumer `typed` calls onto a Protocol method fan out as well.
@@ -251,7 +256,7 @@ class _CoreIndex:
 # -- consumer roots (.py) ----------------------------------------------------
 
 def _scan_consumer_root(graph: Graph, root_dir: Path, index: _CoreIndex, mode: str,
-                        origin: Path | None = None) -> None:
+                        origin: Path | None = None, test_modules=None) -> None:
     if not root_dir.is_dir():
         return
     label = root_dir.name
@@ -264,7 +269,7 @@ def _scan_consumer_root(graph: Graph, root_dir: Path, index: _CoreIndex, mode: s
             tree = ast.parse(py.read_text(encoding="utf-8"))
         except (OSError, SyntaxError):
             continue
-        _scan_consumer_module(graph, py, base, label, tree, index, mode, origin)
+        _scan_consumer_module(graph, py, base, label, tree, index, mode, origin, test_modules)
 
 
 def _module_id(py: Path, base: Path) -> str:
@@ -275,7 +280,7 @@ def _module_id(py: Path, base: Path) -> str:
     return ".".join(parts)
 
 
-def _scan_consumer_module(graph, py, base, label, tree, index, mode, origin=None) -> None:
+def _scan_consumer_module(graph, py, base, label, tree, index, mode, origin=None, test_modules=None) -> None:
     # the id is the import path (relative to the root's parent); the file is a location
     # (relative to the graph's one origin). They differ whenever a root sits deeper.
     mod_id = _module_id(py, base)
@@ -306,6 +311,14 @@ def _scan_consumer_module(graph, py, base, label, tree, index, mode, origin=None
         if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Attribute)
     }
     func_ranges = _func_ranges(tree) if mode == "full" else []
+    if (test_modules is not None and mode == "full" and label == "tests"
+            and (py.name.startswith("test_") or py.name.endswith("_test.py"))):
+        for _, _, tail in func_ranges:
+            owner, _, name = tail.rpartition(".")
+            if (name.startswith("test") and (not owner or ("." not in owner and owner.startswith("Test")))
+                    and graph.nodes[f"{mod_id}.{tail}"].kind == "function"):
+                test_modules.append((mod_id, rel, tree, func_ranges))
+                break
     # R1-C46: uses in replaced bodies do not belong to the surviving node.
     replaced = _shadow_map(tree)[2]
     # R1-C80 D0: in full mode, a use of the module's own top-level function or class is an

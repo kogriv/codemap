@@ -118,6 +118,10 @@ _TEST_DEEP_DEPTH = 6
 _TEST_CAP = 25
 #: Distance → how much the answer is worth, from the same measurement.
 _TEST_CONFIDENCE = {1: "high", 2: "high", 3: "medium"}
+_NAMED_DISPATCH_CAVEAT = (
+    "heuristic named dispatch: a literal key matched a handler on the same registry "
+    "instance in source. Actual execution requires runtime evidence."
+)
 
 
 def _pagerank(g: "nx.DiGraph", personalization: dict[str, float] | None,
@@ -210,6 +214,7 @@ class Query:
         # calls edges (M4 behavioral layer): caller -> callee.
         self._calls = nx.DiGraph()
         self.has_heuristic_calls = False
+        self._named_dispatch: set[tuple[str, str]] = set()
         # F7: callee -> [(caller, edge extras)] to expose the argument contract.
         self._call_in: dict[str, list[tuple[str, dict]]] = {}
         for e in graph.edges:
@@ -221,6 +226,8 @@ class Query:
                 # connected by a binding, whatever else also points that way.
                 grade = confidence_of(e, strict=False)
                 self.has_heuristic_calls |= grade == "heuristic"
+                if e.extras.get("resolution") == "named-dispatch":
+                    self._named_dispatch.add((e.source, e.target))
                 prev = self._calls.edges.get((e.source, e.target), {}).get("confidence")
                 if prev is not None and _grade_rank(prev) < _grade_rank(grade):
                     grade = prev
@@ -1730,6 +1737,7 @@ class Query:
         # R1-C81 D3: nodes reached at their distance by at least one path with no
         # heuristic (dispatch over-approximation) call edge on it.
         exact = set(targets)
+        named = set()
         bands: list[tuple[int, list[str]]] = []
         for dist in range(1, max(1, depth) + 1):
             nxt: set[str] = set()
@@ -1740,8 +1748,12 @@ class Query:
                     if src not in seen:
                         seen.add(src)
                         nxt.add(src)
-                    if src in nxt and node in exact and not self._heuristic_call(src, node, etype):
-                        exact.add(src)
+                    if src in nxt:
+                        heuristic = self._heuristic_call(src, node, etype)
+                        if node in exact and not heuristic:
+                            exact.add(src)
+                        if node in named or (heuristic and (src, node) in self._named_dispatch):
+                            named.add(src)
             # R1-C80 D1 (as measured): a def nested in a test or helper is part of its body, so
             # it leads to its container at no cost. A module-level helper costs a hop like any
             # other function: made free, it pulled 72–80% coverage-false tests into the nearest
@@ -1755,9 +1767,13 @@ class Query:
                     nxt.add(parent)
                     if parent in self._test_parent:
                         todo.append(parent)
-                if parent in nxt and child in exact and parent not in exact:
-                    exact.add(parent)
-                    if parent in self._test_parent:
+                if parent in nxt:
+                    changed = False
+                    for evidence in (exact, named):
+                        if child in evidence and parent not in evidence:
+                            evidence.add(parent)
+                            changed = True
+                    if changed and parent in self._test_parent:
                         todo.append(parent)
             if not nxt:
                 break
@@ -1769,7 +1785,7 @@ class Query:
                 if len(bands) == 2 and not all_bands:
                     break
         guessed = {t for _, band in bands for t in band if t not in exact}
-        return self._tests_envelope(symbol_id, bands, cap, depth, all_bands, guessed)
+        return self._tests_envelope(symbol_id, bands, cap, depth, all_bands, guessed, named)
 
     def _heuristic_call(self, src: str, node: str, etype: str) -> bool:
         if etype != "calls" or not self._calls.has_edge(src, node):
@@ -1777,7 +1793,7 @@ class Query:
         return self._calls.edges[src, node].get("confidence") == "heuristic"
 
     def _tests_envelope(self, symbol_id, bands, cap, searched, all_bands=False,
-                        guessed=frozenset()) -> dict:
+                        guessed=frozenset(), named=frozenset()) -> dict:
         dist, hits = bands[0] if bands else (None, [])
         rows = ([(t, d) for d, band in bands for t in band] if all_bands
                 else [(t, dist) for t in hits])
@@ -1800,12 +1816,14 @@ class Query:
             "caveats": self._test_caveats(truncated=truncated, searched=searched,
                                           found=bool(dist), nearest=dist),
         }
-        n_guessed = sum(1 for t, _ in rows if t in guessed)
+        n_guessed = sum(1 for t, _ in rows if t in guessed and t not in named)
         if n_guessed:
             out["caveats"].append(
                 f"{n_guessed} test(s) reached only through a dispatch over-approximation "
                 "(a registry or Protocol call fanned out to every implementation) — "
                 "confidence low: the test calls one of them, not necessarily this one")
+        if any(t in guessed and t in named for t, _ in rows):
+            out["caveats"].append(_NAMED_DISPATCH_CAVEAT)
         if all_bands:   # D3
             out["total"] = len(rows)
         return out
@@ -1826,6 +1844,7 @@ class Query:
         out: dict[str, int] = {}
         seen = {test_id}
         frontier = {test_id}
+        named_dispatch = False
         for dist in range(1, max(1, depth) + 1):
             nxt: set[str] = set()
             todo = sorted(frontier)
@@ -1844,10 +1863,16 @@ class Query:
                     nxt.add(tgt)
                     if self.root_of(tgt) == "core":
                         out.setdefault(tgt, dist)
+                        if (node, tgt) in self._named_dispatch and self._heuristic_call(node, tgt, etype):
+                            named_dispatch = True
             if not nxt:
                 break
             frontier = nxt
         rows = sorted(out.items(), key=lambda kv: (kv[1], kv[0]))
+        caveats = self._test_caveats(truncated=max(0, len(rows) - cap),
+                                     searched=depth, found=bool(rows))
+        if named_dispatch:
+            caveats.append(_NAMED_DISPATCH_CAVEAT)
         return {
             "test": test_id,
             "node_id": self.pytest_nodeid(test_id),
@@ -1855,6 +1880,5 @@ class Query:
             "symbols": [{"id": s, "distance": d} for s, d in rows[:cap]],
             "total": len(rows),
             "truncated": max(0, len(rows) - cap),
-            "caveats": self._test_caveats(truncated=max(0, len(rows) - cap),
-                                          searched=depth, found=bool(rows)),
+            "caveats": caveats,
         }

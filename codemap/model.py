@@ -208,6 +208,10 @@ RESOLUTIONS: dict[tuple[str, str], dict[str, str]] = {
         "means": "route", "confidence": "heuristic",
         "how": "a call on a Protocol method fanned out to every structural implementer — "
                "the receiver is one of them, which one is not known (R1-C81)"},
+    ("calls", "named-dispatch"): {
+        "means": "route", "confidence": "heuristic",
+        "how": "literal key matched to a function registered on the same source-bound "
+               "registry instance (R1-C107)"},
     ("calls", "local"): {"means": "route", "confidence": "exact",
                          "how": "a consumer-root call to a def at the level of the same module "
                                 "(R1-C80); the consumer-root form of `module`"},

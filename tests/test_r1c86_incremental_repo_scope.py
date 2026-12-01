@@ -193,3 +193,40 @@ def test_an_unaffected_module_with_a_nested_def_survives_an_incremental_build(tm
     assert _mode(capsys) == "incremental"
     assert main(["build", "pkg", "-o", "f.json"]) == 0
     assert _same(root / "i.json", root / "f.json")
+
+
+@pytest.mark.parametrize("edit", ["handler-key", "consumer-key", "remove-registration"])
+def test_named_dispatch_is_recomputed_after_an_edit(tmp_path, monkeypatch, capsys, edit):
+    fixture = Path(__file__).parent / "fixtures" / "named_dispatch"
+    files = {p.relative_to(fixture).as_posix(): p.read_text() for p in fixture.rglob("*.py")}
+    # Keep unrelated modules so the incremental core plan can splice a subset.
+    files.update({key: value for key, value in _modules("commands").items()
+                  if key not in files})
+    repo = _git_repo(tmp_path, files)
+    monkeypatch.chdir(repo)
+    build = ["build", "commands", "--consumer", "tests", "--mode", "full"]
+
+    def targets(path):
+        return {e["target"] for e in json.loads(path.read_text())["edges"]
+                if e["extras"].get("resolution") == "named-dispatch"}
+
+    assert main(build + ["-o", "i.json"]) == 0
+    public = "commands.handlers.public_status"
+    private = "commands.handlers.private_status"
+    assert targets(repo / "i.json") == {public, private}
+
+    if edit == "consumer-key":
+        path = repo / "tests/test_status.py"
+        path.write_text(path.read_text().replace('exported.api.dispatch("status")',
+                                                 'exported.api.dispatch("other")'))
+    else:
+        path = repo / "commands/handlers.py"
+        registration = '@command("status")\n'
+        replacement = '@command("other")\n' if edit == "handler-key" else ""
+        path.write_text(path.read_text().replace(registration, replacement))
+    capsys.readouterr()
+    assert main(build + ["--incremental", "-o", "i.json"]) == 0
+    assert _mode(capsys) == ("unchanged" if edit == "consumer-key" else "incremental")
+    assert main(build + ["-o", "f.json"]) == 0
+    assert _same(repo / "i.json", repo / "f.json")
+    assert targets(repo / "i.json") == {private}

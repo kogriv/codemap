@@ -68,6 +68,18 @@ coverage.py on bquant and on codemap. It moved tests into the nearest band throu
 more than each of them runs. A function **nested inside** a test is different. It is the test's own body,
 and from it the walk steps to the test at no cost.
 
+## Named dispatch
+
+Full repo builds recognize a narrow internal decorator registry pattern. A
+literal dispatch from a test or its helper can reach the function registered
+under that exact key on the same instance. The key is the first positional
+argument. A call such as `api.dispatch("status", "status", prefix="public ")`
+is supported when the dispatcher directly forwards the payload to the handler.
+These `calls:named-dispatch` edges
+are heuristic. Both `tests` and `tests --covers` retain their reachability
+caveats and describe the named dispatch evidence when it contributes. Rebuild
+an older graph to get these edges. [Supported registry shape](design/named_dispatch.md).
+
 ## The pasted line, and where it runs from
 
 `codemap tests` ends with a `pytest …` line you can paste. The ids inside the answer are

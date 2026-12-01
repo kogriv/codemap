@@ -16,11 +16,11 @@ import hashlib
 from pathlib import Path
 
 #: Raised whenever a template changes; adopting projects see "outdated" in `codemap devkit status`.
-DEVKIT_VERSION = 8
+DEVKIT_VERSION = 9
 
 #: sha256 over the templates (name + content, sorted). The suite recomputes it: a template edited without
 #: bumping DEVKIT_VERSION and updating this value fails there, in the same commit (D7).
-TEMPLATES_SHA256 = "13012ed7564224f65f411680a07225d4d7ac42aae94467a3ea9daf9386e72499"
+TEMPLATES_SHA256 = "7b0207095df06222d94e67fa2fa421089be7617aecd9b63f4ad94edfafd10e43"
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 

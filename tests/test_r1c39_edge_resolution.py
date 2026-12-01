@@ -131,6 +131,8 @@ def builds():
     out["consumer-local"] = _consumer_local_probe(tmp)
     out["self-reference"] = _self_reference_probe(tmp)
     out["dispatch"] = _dispatch_probe(tmp)
+    named = FIX / "named_dispatch"
+    out["named-dispatch"] = extract_repo(named / "commands", consumers=(named / "tests",), mode="full")
     return out
 
 
@@ -194,13 +196,11 @@ def test_no_grade_is_a_number():
             float(row["confidence"])
 
 
-def test_the_over_approximation_is_the_only_heuristic(builds):
-    """A factory fanned out across a registry family, and a Protocol call fanned out to
-    its implementers (R1-C81), are the routes that did not find a target — everything
-    else was a binding or an inference. R1-C120 adds the third fan-out: a module loaded by name, its attribute
-    read by a literal, reaching that attribute in every module under the prefix."""
+def test_only_over_approximations_are_heuristic():
+    """Heuristic routes represent possible runtime dispatch."""
     heuristic = {k for k, v in RESOLUTIONS.items() if v["confidence"] == "heuristic"}
-    assert heuristic == {("calls", "registry-candidate"), ("calls", "protocol"), ("references", "dispatch")}
+    assert heuristic == {("calls", "registry-candidate"), ("calls", "protocol"),
+                         ("calls", "named-dispatch"), ("references", "dispatch")}
     inferred = {k for k, v in RESOLUTIONS.items() if v["confidence"] == "inferred"}
     assert inferred == {("calls", "deep"), ("calls", "annotated-field"), ("accesses", "deep")}
 

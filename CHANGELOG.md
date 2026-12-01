@@ -5,6 +5,17 @@ the graph JSON has its own `SCHEMA_VERSION` (`codemap/model.py`), noted per entr
 
 ## [Unreleased]
 
+### Added
+- **Named registry calls in test reachability** (R1-C107). In a full repo graph,
+  `tests` and `covers` can follow a literal key to the handler on a source-verified
+  registry instance. The heuristic route keeps registries separate and carries a
+  confidence caveat. Rebuild the graph to collect the new edges.
+  [Verification](research/bench/r1c107/RESULTS.md).
+
+### Changed
+- **Devkit v9** updates the test reachability guidance in the managed English and
+  Russian instructions. Run `codemap devkit update` to install the new template.
+
 ## [0.0.51] - 2026-11-24
 
 **MCP answer format 13**, graph schema **0.13**, devkit **v8**.
