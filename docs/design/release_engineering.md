@@ -1357,6 +1357,16 @@ the graph with a full repo-scoped build using the test roots and run
 `codemap devkit update` for the managed instructions. The historical 359/361
 consumer result belongs to a separate replay on its own pinned snapshot.
 
+**0.0.52 published 2026-12-01:** [`codmap` 0.0.52](https://pypi.org/project/codmap/0.0.52/)
+from `76ae14a`, with `v0.0.52` on GitHub and GitLab. All eight
+[CI jobs](https://github.com/kogriv/codemap/actions/runs/46575732234) passed on
+that commit. Both distributions passed `twine check --strict` and matched the
+PyPI SHA-256 digests. The wheel downloaded from PyPI was installed in a clean
+environment and reproduced the committed replay byte for byte against the
+separate 0.0.51 installation, including CLI and MCP STDIO on fast and deep.
+The installed release reported answer format 13, graph schema 0.13, and the
+expected devkit v9 template digest.
+
 **0.0.51 — the release check, pre-registered before the upload (2026-11-24).** R1-C106.
 After upload, install both pinned wheels from PyPI in separate clean venvs outside
 the source checkout. With `checkout` set to the absolute path of the release
