@@ -1354,6 +1354,16 @@ The pinned `rich` replay must preserve the same 1018 resolved call pairs.
 Check installed version, answer format 13, graph schema 0.13 and the devkit v9
 template digest. After upgrading, run a full build for graphs affected by R1-C152.
 
+**0.0.54 published 2026-12-05:** [`codmap` 0.0.54](https://pypi.org/project/codmap/0.0.54/)
+from `58122cf`, tagged `v0.0.54` on GitHub and GitLab. All eight
+[CI jobs](https://github.com/kogriv/codemap/actions/runs/47478620052) passed on that commit.
+Both distributions passed `twine check --strict`. The wheel and sdist downloaded
+from PyPI matched the build's SHA-256 digests. The installed wheel reproduced
+R1-C152 acceptance byte for byte against the separate 0.0.53 installation in a
+two-CPU m99 slot. The replay covered fast and deep, MCP STDIO, incremental and
+repeat controls, and the 1018 resolved pairs on `rich`. The installed release
+reported answer format 13, graph schema 0.13 and the verified devkit v9 digest.
+
 **0.0.53 — the release check, pre-registered before the upload (2026-12-01).** R1-C97.
 Install the published `codmap[mcp]` wheels for 0.0.52 and 0.0.53 in separate
 environments outside the source checkout. Run `research/bench/r1c97/replay.py`
