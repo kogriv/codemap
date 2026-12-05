@@ -19,6 +19,7 @@
 
 | Документ | Назначение |
 |----------|------------|
+| **[unreachable_call_sites_2026-12-05.md](unreachable_call_sites_2026-12-05.md)** | R1-C153. Вызовы из доказуемо недостижимых участков влияют на `dead-code`, `callers`, `impact` и `flows`. |
 | **[literal_getattr_calls_2026-12-05.md](literal_getattr_calls_2026-12-05.md)** | R1-C152 и R1-C153. Вызов через `getattr` и рёбра из недостижимых участков. |
 | **[same_named_root_package_2026-12-01.md](same_named_root_package_2026-12-01.md)** | R1-C97. Корень репозитория с одноимённым пакетом теряет точную цель импорта. |
 | **[named_test_dispatch_2026-11-24.md](named_test_dispatch_2026-11-24.md)** | R1-C107. Достижимость тестов через литералы одного реестра. |

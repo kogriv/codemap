@@ -1,0 +1,753 @@
+{
+  "click": {
+    "first_rule": {
+      "callers": {},
+      "checked_retained_pairs": [],
+      "dead_code_high": {
+        "gained": [],
+        "lost": []
+      },
+      "dead_sites": 0,
+      "evidence": [],
+      "flows_depth_5": {},
+      "impact_depth_2": {},
+      "pairs": {
+        "incomplete": 0,
+        "mixed": 0,
+        "removed": 0
+      }
+    },
+    "resolved_call_pairs": 432,
+    "revision": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "tier": "fast",
+    "traced_resolved_sites": 486,
+    "unmodified_fast_graph_checked": true,
+    "with_branch_exit": {
+      "callers": {},
+      "checked_retained_pairs": [],
+      "dead_code_high": {
+        "gained": [],
+        "lost": []
+      },
+      "dead_sites": 0,
+      "evidence": [],
+      "flows_depth_5": {},
+      "impact_depth_2": {},
+      "pairs": {
+        "incomplete": 0,
+        "mixed": 0,
+        "removed": 0
+      }
+    }
+  },
+  "rich": {
+    "first_rule": {
+      "callers": {},
+      "checked_retained_pairs": [],
+      "dead_code_high": {
+        "gained": [],
+        "lost": []
+      },
+      "dead_sites": 0,
+      "evidence": [],
+      "flows_depth_5": {},
+      "impact_depth_2": {},
+      "pairs": {
+        "incomplete": 0,
+        "mixed": 0,
+        "removed": 0
+      }
+    },
+    "resolved_call_pairs": 1018,
+    "revision": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+    "tier": "fast",
+    "traced_resolved_sites": 971,
+    "unmodified_fast_graph_checked": true,
+    "with_branch_exit": {
+      "callers": {},
+      "checked_retained_pairs": [],
+      "dead_code_high": {
+        "gained": [],
+        "lost": []
+      },
+      "dead_sites": 0,
+      "evidence": [],
+      "flows_depth_5": {},
+      "impact_depth_2": {},
+      "pairs": {
+        "incomplete": 0,
+        "mixed": 0,
+        "removed": 0
+      }
+    }
+  },
+  "synthetic": {
+    "deep": {
+      "first_rule": {
+        "callers": {
+          "deadprobe._after": {
+            "gained": [],
+            "lost": [
+              "deadprobe.entry"
+            ]
+          },
+          "deadprobe._false": {
+            "gained": [],
+            "lost": [
+              "deadprobe.entry"
+            ]
+          }
+        },
+        "checked_retained_pairs": [
+          [
+            "deadprobe.entry",
+            "deadprobe._conditional"
+          ],
+          [
+            "deadprobe.entry",
+            "deadprobe._mixed"
+          ],
+          [
+            "deadprobe.entry",
+            "deadprobe._deferred"
+          ],
+          [
+            "deadprobe.finalize",
+            "deadprobe._finalizer"
+          ]
+        ],
+        "dead_code_high": {
+          "gained": [
+            "deadprobe._after",
+            "deadprobe._false"
+          ],
+          "lost": []
+        },
+        "dead_sites": 3,
+        "evidence": [
+          {
+            "dead_sites": [
+              {
+                "column": 4,
+                "file": "deadprobe/__init__.py",
+                "line": 24,
+                "reasons": [
+                  "after_return"
+                ],
+                "route": "deep"
+              }
+            ],
+            "other_traced_sites": 0,
+            "source": "deadprobe.entry",
+            "status": "removed",
+            "target": "deadprobe._after"
+          },
+          {
+            "dead_sites": [
+              {
+                "column": 8,
+                "file": "deadprobe/__init__.py",
+                "line": 15,
+                "reasons": [
+                  "if_false"
+                ],
+                "route": "deep"
+              }
+            ],
+            "other_traced_sites": 0,
+            "source": "deadprobe.entry",
+            "status": "removed",
+            "target": "deadprobe._false"
+          },
+          {
+            "dead_sites": [
+              {
+                "column": 4,
+                "file": "deadprobe/__init__.py",
+                "line": 23,
+                "reasons": [
+                  "after_return"
+                ],
+                "route": "deep"
+              }
+            ],
+            "other_traced_sites": 1,
+            "source": "deadprobe.entry",
+            "status": "mixed",
+            "target": "deadprobe._mixed"
+          }
+        ],
+        "flows_depth_5": {
+          "deadprobe.entry": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.entry",
+                "deadprobe._after",
+                1
+              ],
+              [
+                "deadprobe.entry",
+                "deadprobe._false",
+                1
+              ]
+            ]
+          }
+        },
+        "impact_depth_2": {
+          "deadprobe._after": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.entry",
+                "deadprobe._after",
+                "calls",
+                1
+              ]
+            ]
+          },
+          "deadprobe._false": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.entry",
+                "deadprobe._false",
+                "calls",
+                1
+              ]
+            ]
+          }
+        },
+        "pairs": {
+          "incomplete": 0,
+          "mixed": 1,
+          "removed": 2
+        }
+      },
+      "resolved_call_pairs": 7,
+      "tier": "deep",
+      "traced_resolved_sites": 8,
+      "unmodified_fast_graph_checked": false,
+      "with_branch_exit": {
+        "callers": {
+          "deadprobe._after": {
+            "gained": [],
+            "lost": [
+              "deadprobe.entry"
+            ]
+          },
+          "deadprobe._after_branches": {
+            "gained": [],
+            "lost": [
+              "deadprobe.branch"
+            ]
+          },
+          "deadprobe._false": {
+            "gained": [],
+            "lost": [
+              "deadprobe.entry"
+            ]
+          }
+        },
+        "checked_retained_pairs": [
+          [
+            "deadprobe.entry",
+            "deadprobe._conditional"
+          ],
+          [
+            "deadprobe.entry",
+            "deadprobe._mixed"
+          ],
+          [
+            "deadprobe.entry",
+            "deadprobe._deferred"
+          ],
+          [
+            "deadprobe.finalize",
+            "deadprobe._finalizer"
+          ]
+        ],
+        "dead_code_high": {
+          "gained": [
+            "deadprobe._after",
+            "deadprobe._after_branches",
+            "deadprobe._false"
+          ],
+          "lost": []
+        },
+        "dead_sites": 4,
+        "evidence": [
+          {
+            "dead_sites": [
+              {
+                "column": 4,
+                "file": "deadprobe/__init__.py",
+                "line": 32,
+                "reasons": [
+                  "after_both_arms_exit"
+                ],
+                "route": "deep"
+              }
+            ],
+            "other_traced_sites": 0,
+            "source": "deadprobe.branch",
+            "status": "removed",
+            "target": "deadprobe._after_branches"
+          },
+          {
+            "dead_sites": [
+              {
+                "column": 4,
+                "file": "deadprobe/__init__.py",
+                "line": 24,
+                "reasons": [
+                  "after_return"
+                ],
+                "route": "deep"
+              }
+            ],
+            "other_traced_sites": 0,
+            "source": "deadprobe.entry",
+            "status": "removed",
+            "target": "deadprobe._after"
+          },
+          {
+            "dead_sites": [
+              {
+                "column": 8,
+                "file": "deadprobe/__init__.py",
+                "line": 15,
+                "reasons": [
+                  "if_false"
+                ],
+                "route": "deep"
+              }
+            ],
+            "other_traced_sites": 0,
+            "source": "deadprobe.entry",
+            "status": "removed",
+            "target": "deadprobe._false"
+          },
+          {
+            "dead_sites": [
+              {
+                "column": 4,
+                "file": "deadprobe/__init__.py",
+                "line": 23,
+                "reasons": [
+                  "after_return"
+                ],
+                "route": "deep"
+              }
+            ],
+            "other_traced_sites": 1,
+            "source": "deadprobe.entry",
+            "status": "mixed",
+            "target": "deadprobe._mixed"
+          }
+        ],
+        "flows_depth_5": {
+          "deadprobe.branch": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.branch",
+                "deadprobe._after_branches",
+                1
+              ]
+            ]
+          },
+          "deadprobe.entry": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.entry",
+                "deadprobe._after",
+                1
+              ],
+              [
+                "deadprobe.entry",
+                "deadprobe._false",
+                1
+              ]
+            ]
+          }
+        },
+        "impact_depth_2": {
+          "deadprobe._after": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.entry",
+                "deadprobe._after",
+                "calls",
+                1
+              ]
+            ]
+          },
+          "deadprobe._after_branches": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.branch",
+                "deadprobe._after_branches",
+                "calls",
+                1
+              ]
+            ]
+          },
+          "deadprobe._false": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.entry",
+                "deadprobe._false",
+                "calls",
+                1
+              ]
+            ]
+          }
+        },
+        "pairs": {
+          "incomplete": 0,
+          "mixed": 1,
+          "removed": 3
+        }
+      }
+    },
+    "fast": {
+      "first_rule": {
+        "callers": {
+          "deadprobe._after": {
+            "gained": [],
+            "lost": [
+              "deadprobe.entry"
+            ]
+          },
+          "deadprobe._false": {
+            "gained": [],
+            "lost": [
+              "deadprobe.entry"
+            ]
+          }
+        },
+        "checked_retained_pairs": [
+          [
+            "deadprobe.entry",
+            "deadprobe._conditional"
+          ],
+          [
+            "deadprobe.entry",
+            "deadprobe._mixed"
+          ],
+          [
+            "deadprobe.entry",
+            "deadprobe._deferred"
+          ],
+          [
+            "deadprobe.finalize",
+            "deadprobe._finalizer"
+          ]
+        ],
+        "dead_code_high": {
+          "gained": [
+            "deadprobe._after",
+            "deadprobe._false"
+          ],
+          "lost": []
+        },
+        "dead_sites": 3,
+        "evidence": [
+          {
+            "dead_sites": [
+              {
+                "column": 4,
+                "file": "deadprobe/__init__.py",
+                "line": 24,
+                "reasons": [
+                  "after_return"
+                ],
+                "route": "module"
+              }
+            ],
+            "other_traced_sites": 0,
+            "source": "deadprobe.entry",
+            "status": "removed",
+            "target": "deadprobe._after"
+          },
+          {
+            "dead_sites": [
+              {
+                "column": 8,
+                "file": "deadprobe/__init__.py",
+                "line": 15,
+                "reasons": [
+                  "if_false"
+                ],
+                "route": "module"
+              }
+            ],
+            "other_traced_sites": 0,
+            "source": "deadprobe.entry",
+            "status": "removed",
+            "target": "deadprobe._false"
+          },
+          {
+            "dead_sites": [
+              {
+                "column": 4,
+                "file": "deadprobe/__init__.py",
+                "line": 23,
+                "reasons": [
+                  "after_return"
+                ],
+                "route": "module"
+              }
+            ],
+            "other_traced_sites": 1,
+            "source": "deadprobe.entry",
+            "status": "mixed",
+            "target": "deadprobe._mixed"
+          }
+        ],
+        "flows_depth_5": {
+          "deadprobe.entry": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.entry",
+                "deadprobe._after",
+                1
+              ],
+              [
+                "deadprobe.entry",
+                "deadprobe._false",
+                1
+              ]
+            ]
+          }
+        },
+        "impact_depth_2": {
+          "deadprobe._after": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.entry",
+                "deadprobe._after",
+                "calls",
+                1
+              ]
+            ]
+          },
+          "deadprobe._false": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.entry",
+                "deadprobe._false",
+                "calls",
+                1
+              ]
+            ]
+          }
+        },
+        "pairs": {
+          "incomplete": 0,
+          "mixed": 1,
+          "removed": 2
+        }
+      },
+      "resolved_call_pairs": 7,
+      "tier": "fast",
+      "traced_resolved_sites": 8,
+      "unmodified_fast_graph_checked": true,
+      "with_branch_exit": {
+        "callers": {
+          "deadprobe._after": {
+            "gained": [],
+            "lost": [
+              "deadprobe.entry"
+            ]
+          },
+          "deadprobe._after_branches": {
+            "gained": [],
+            "lost": [
+              "deadprobe.branch"
+            ]
+          },
+          "deadprobe._false": {
+            "gained": [],
+            "lost": [
+              "deadprobe.entry"
+            ]
+          }
+        },
+        "checked_retained_pairs": [
+          [
+            "deadprobe.entry",
+            "deadprobe._conditional"
+          ],
+          [
+            "deadprobe.entry",
+            "deadprobe._mixed"
+          ],
+          [
+            "deadprobe.entry",
+            "deadprobe._deferred"
+          ],
+          [
+            "deadprobe.finalize",
+            "deadprobe._finalizer"
+          ]
+        ],
+        "dead_code_high": {
+          "gained": [
+            "deadprobe._after",
+            "deadprobe._after_branches",
+            "deadprobe._false"
+          ],
+          "lost": []
+        },
+        "dead_sites": 4,
+        "evidence": [
+          {
+            "dead_sites": [
+              {
+                "column": 4,
+                "file": "deadprobe/__init__.py",
+                "line": 32,
+                "reasons": [
+                  "after_both_arms_exit"
+                ],
+                "route": "module"
+              }
+            ],
+            "other_traced_sites": 0,
+            "source": "deadprobe.branch",
+            "status": "removed",
+            "target": "deadprobe._after_branches"
+          },
+          {
+            "dead_sites": [
+              {
+                "column": 4,
+                "file": "deadprobe/__init__.py",
+                "line": 24,
+                "reasons": [
+                  "after_return"
+                ],
+                "route": "module"
+              }
+            ],
+            "other_traced_sites": 0,
+            "source": "deadprobe.entry",
+            "status": "removed",
+            "target": "deadprobe._after"
+          },
+          {
+            "dead_sites": [
+              {
+                "column": 8,
+                "file": "deadprobe/__init__.py",
+                "line": 15,
+                "reasons": [
+                  "if_false"
+                ],
+                "route": "module"
+              }
+            ],
+            "other_traced_sites": 0,
+            "source": "deadprobe.entry",
+            "status": "removed",
+            "target": "deadprobe._false"
+          },
+          {
+            "dead_sites": [
+              {
+                "column": 4,
+                "file": "deadprobe/__init__.py",
+                "line": 23,
+                "reasons": [
+                  "after_return"
+                ],
+                "route": "module"
+              }
+            ],
+            "other_traced_sites": 1,
+            "source": "deadprobe.entry",
+            "status": "mixed",
+            "target": "deadprobe._mixed"
+          }
+        ],
+        "flows_depth_5": {
+          "deadprobe.branch": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.branch",
+                "deadprobe._after_branches",
+                1
+              ]
+            ]
+          },
+          "deadprobe.entry": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.entry",
+                "deadprobe._after",
+                1
+              ],
+              [
+                "deadprobe.entry",
+                "deadprobe._false",
+                1
+              ]
+            ]
+          }
+        },
+        "impact_depth_2": {
+          "deadprobe._after": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.entry",
+                "deadprobe._after",
+                "calls",
+                1
+              ]
+            ]
+          },
+          "deadprobe._after_branches": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.branch",
+                "deadprobe._after_branches",
+                "calls",
+                1
+              ]
+            ]
+          },
+          "deadprobe._false": {
+            "gained": [],
+            "lost": [
+              [
+                "deadprobe.entry",
+                "deadprobe._false",
+                "calls",
+                1
+              ]
+            ]
+          }
+        },
+        "pairs": {
+          "incomplete": 0,
+          "mixed": 1,
+          "removed": 3
+        }
+      }
+    }
+  },
+  "version": "0.0.54"
+}
