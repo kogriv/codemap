@@ -5,6 +5,10 @@ the graph JSON has its own `SCHEMA_VERSION` (`codemap/model.py`), noted per entr
 
 ## [Unreleased]
 
+## [0.0.54] - 2026-12-05
+
+**MCP answer format 13**, graph schema **0.13**, devkit **v9**.
+
 ### Fixed
 - **Direct calls through literal `getattr`** (R1-C152). The core extractor can infer
   a method target from an unshadowed builtin lookup on a source-verified same-module

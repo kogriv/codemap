@@ -5,7 +5,7 @@
 
 ## R1-C152 — вызов через литеральный `getattr`
 
-**Статус:** исправлено в Unreleased. [Приёмка](../research/bench/r1c152/RESULTS.md).
+**Статус:** исправлено в 0.0.54. [Приёмка](../research/bench/r1c152/RESULTS.md).
 
 ```python
 class Active:

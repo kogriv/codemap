@@ -1,6 +1,6 @@
 # Design — calls through `getattr` with a literal member name
 
-**Status:** accepted 2026-12-05, Unreleased. **Backlog:** R1-C152.
+**Status:** accepted 2026-12-05, release 0.0.54. **Backlog:** R1-C152.
 **Gap:** [literal_getattr_calls](../../gaps/literal_getattr_calls_2026-12-05.md).
 **Evidence:** [acceptance results](../../research/bench/r1c152/RESULTS.md).
 
