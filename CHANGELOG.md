@@ -5,6 +5,13 @@ the graph JSON has its own `SCHEMA_VERSION` (`codemap/model.py`), noted per entr
 
 ## [Unreleased]
 
+### Fixed
+- **Direct calls through literal `getattr`** (R1-C152). The core extractor can infer
+  a method target from an unshadowed builtin lookup on a source-verified same-module
+  construction. The `literal-getattr` edge carries the outer call's arguments and
+  participates in fast, deep, incremental and repeated builds. Rebuild affected
+  graphs to collect the new route. [Acceptance](research/bench/r1c152/RESULTS.md).
+
 ## [0.0.53] - 2026-12-01
 
 **MCP answer format 13**, graph schema **0.13**, devkit **v9**.

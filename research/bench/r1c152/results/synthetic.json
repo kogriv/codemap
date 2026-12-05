@@ -1,0 +1,60 @@
+{
+  "deep": {
+    "baseline_pairs": [],
+    "incremental_retained_changed_removed": true,
+    "mcp_callers": [
+      [
+        "proof.worker.inline",
+        "proof.worker.named"
+      ],
+      []
+    ],
+    "outer_argument_shape": [
+      1,
+      [
+        "detail"
+      ]
+    ],
+    "resolved_pairs": [
+      [
+        "proof.worker.inline",
+        "proof.worker.Active._dispatch"
+      ],
+      [
+        "proof.worker.named",
+        "proof.worker.Active._dispatch"
+      ]
+    ],
+    "sample_merge": true,
+    "spare_still_high": true
+  },
+  "fast": {
+    "baseline_pairs": [],
+    "incremental_retained_changed_removed": true,
+    "mcp_callers": [
+      [
+        "proof.worker.inline",
+        "proof.worker.named"
+      ],
+      []
+    ],
+    "outer_argument_shape": [
+      1,
+      [
+        "detail"
+      ]
+    ],
+    "resolved_pairs": [
+      [
+        "proof.worker.inline",
+        "proof.worker.Active._dispatch"
+      ],
+      [
+        "proof.worker.named",
+        "proof.worker.Active._dispatch"
+      ]
+    ],
+    "sample_merge": false,
+    "spare_still_high": true
+  }
+}

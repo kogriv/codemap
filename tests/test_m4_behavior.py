@@ -45,7 +45,7 @@ def test_calls_edges_present(graph):
     assert len(calls) > 500
     # every calls edge carries a resolution label (fast tier: source routes +
     # M7 registry bridges; deep tier would add "deep").
-    valid = {"module", "self", "imported", "annotated-field", "registry", "registry-candidate"}
+    valid = {"module", "self", "imported", "annotated-field", "literal-getattr", "registry", "registry-candidate"}
     assert all(e.extras.get("resolution") in valid for e in calls)
 
 

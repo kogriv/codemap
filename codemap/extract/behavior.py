@@ -33,7 +33,8 @@ from codemap.extract.gsource import (NESTED_IMPORT_HINT, LayoutBinding, bind_imp
                                      flat_known_modules, flat_resolve, module_file,
                                      module_imports, qualify_target, scope_imports,
                                      source_bindings)
-from codemap.model import BEHAVIOR_CALL_RES, Edge
+from codemap.extract.literal_getattr import LiteralGetattr
+from codemap.model import BEHAVIOR_CALL_RES, RESOLUTIONS, Edge
 
 _BUILTINS = set(vars(__import__("builtins")))
 _SKIP_RECEIVERS = {"self", "cls", "super"}
@@ -95,6 +96,8 @@ def add_behavior(graph, griffe_root, target_pkg: str, *, deep: bool = False,
         postponed = any(isinstance(stmt, ast.ImportFrom) and stmt.module == "__future__"
                         and any(alias.name == "annotations" for alias in stmt.names) for stmt in tree.body)
         field_types = _constructor_field_types(functions, modpath, nodes, postponed=postponed)
+        literal_getattr = (LiteralGetattr(tree, modpath, nodes)
+                           if "getattr" in source and fp.suffix == ".py" else None)
         for fnode, class_stack, scope in functions:
             node_id = _node_id(modpath, class_stack, fnode.name)
             local = local_imports.get(id(fnode))
@@ -128,7 +131,7 @@ def add_behavior(graph, griffe_root, target_pkg: str, *, deep: bool = False,
             resolve = (_deep_then_fast(graph, script, target_pkg, fast, modpath, known_modules, fn_imports)
                        if script else fast)
             _process_function(graph, node_id, fnode, resolve,
-                              accumulate=node_id in walked_here)
+                              accumulate=node_id in walked_here, literal_getattr=literal_getattr)
             walked_here.add(node_id)
             # R1-C22 D1: functions/classes named as *values* here (dispatch tables,
             # `default=` callbacks) — a use the call layer cannot see.
@@ -591,7 +594,8 @@ def _tally(counts: dict, graph, target, resolution) -> bool:
     return False
 
 
-def _process_function(graph, node_id, fnode, resolve, accumulate: bool = False) -> None:
+def _process_function(graph, node_id, fnode, resolve, accumulate: bool = False,
+                      *, literal_getattr=None) -> None:
     """``accumulate``: this node already took a body in this pass (R1-C74). A name defined in
     both branches of an ``if``/``try``, or a legitimate rebinding (a property's setter), keeps
     *both* bodies walked (R1-C46) — their counts add up instead of the last overwriting."""
@@ -600,8 +604,13 @@ def _process_function(graph, node_id, fnode, resolve, accumulate: bool = False) 
     # contract before emitting — a refactorer needs "how is it called", and the
     # collapse itself (2 sites -> 1 edge) must stay visible via `callsites`.
     by_target: dict[str, dict] = {}
-    for call in _own_calls(fnode):
-        target, resolution = resolve(call)
+    calls = _own_calls(fnode)
+    literal_targets = literal_getattr.targets(fnode, calls) if literal_getattr else {}
+    for call in calls:
+        if call in literal_targets:
+            target, resolution = literal_targets[call], "literal-getattr"
+        else:
+            target, resolution = resolve(call)
         # Soundness (R1-C13-f1/f2): an internal call edge must point at a real
         # graph node. A resolver can name a non-node — a local variable jedi typed
         # to its own scope-path, or a nested/closure function that is not a
@@ -609,7 +618,9 @@ def _process_function(graph, node_id, fnode, resolve, accumulate: bool = False) 
         # emit an edge to nothing (which would poison callers/callees/impact).
         if _tally(counts, graph, target, resolution):
             agg = by_target.setdefault(target, {"resolution": resolution, "shapes": []})
-            if agg["resolution"] == "annotated-field":
+            if ((agg["resolution"] == "annotated-field" and resolution != "literal-getattr")
+                    or (agg["resolution"] == "literal-getattr"
+                        and RESOLUTIONS["calls", resolution]["confidence"] == "exact")):
                 agg["resolution"] = resolution  # retain a stronger route to the same target
             agg["shapes"].append(_arg_shape(call))
 

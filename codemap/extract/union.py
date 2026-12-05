@@ -12,9 +12,10 @@ graph holding every edge any run produced. What is merged, and by which key, is 
 per edge class, because the two jedi passes resolve in opposite orders:
 
 - ``calls`` produced by the behavioural pass (``resolution`` in :data:`BEHAVIOR_CALL_RES`)
-  is resolved **jedi first, fast fallback** (R1-C26 D2). The same call site can come out
-  ``deep`` in one run and ``imported``/``self``/``module``/``annotated-field`` in another, and the deep run may
-  also carry more ``callsites`` and extra method edges. Its identity is
+  can be resolved **jedi first, fast fallback** (R1-C26 D2). The same call site can come
+  out ``deep`` in one run and use a fast route in another. A deep run may also carry more
+  ``callsites`` and extra method edges. The source proof for ``literal-getattr`` is shared
+  by both tiers. Its identity is
   ``(source, target, via)`` — unique within one build, verified on 2807 edges — and the
   ``deep`` variant wins whole.
 - ``accesses`` is resolved **form first**: ``construct``/``self``/``class`` by syntax, jedi

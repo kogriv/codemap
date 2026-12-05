@@ -167,7 +167,7 @@ EDGE_TYPES = frozenset({
 
 # Routes emitted by the core behavioral pass. Incremental builds carry these
 # calls forward from unaffected modules, and repeated samples merge their variants.
-BEHAVIOR_CALL_RES = frozenset({"module", "self", "imported", "deep", "annotated-field"})
+BEHAVIOR_CALL_RES = frozenset({"module", "self", "imported", "deep", "annotated-field", "literal-getattr"})
 
 # Closed vocabulary of ``extras.resolution`` (R1-C39), keyed by (edge type, value).
 #
@@ -198,6 +198,8 @@ RESOLUTIONS: dict[tuple[str, str], dict[str, str]] = {
                         "how": "receiver type inferred by jedi (deep tier only)"},
     ("calls", "annotated-field"): {"means": "route", "confidence": "inferred",
                                    "how": "receiver field assigned from an annotated constructor parameter"},
+    ("calls", "literal-getattr"): {"means": "route", "confidence": "inferred",
+                                   "how": "a builtin getattr with a literal member on a locally proven instance"},
     ("calls", "registry"): {"means": "route", "confidence": "exact",
                             "how": "a literal registry key resolved to the registered impl (M7)"},
     ("calls", "registry-candidate"): {

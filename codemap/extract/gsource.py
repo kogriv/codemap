@@ -23,6 +23,37 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+_LEXICAL_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda,
+                   ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
+def _scope_nodes(body):
+    for node in body:
+        yield node
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            # Comprehension iteration targets are local, but walrus targets escape.
+            yield from (n.target for n in ast.walk(node) if isinstance(n, ast.NamedExpr))
+        elif not isinstance(node, _LEXICAL_SCOPES):
+            yield from _scope_nodes(ast.iter_child_nodes(node))
+
+
+def _bound_names(node):
+    match node:
+        case ast.Name(id=name, ctx=ast.Store() | ast.Del()) | ast.arg(arg=name):
+            return (name,)
+        case ast.FunctionDef(name=name) | ast.AsyncFunctionDef(name=name) | ast.ClassDef(name=name):
+            return (name,)
+        case ast.Import(names=names):
+            return tuple(a.asname or a.name.split(".")[0] for a in names)
+        case ast.ImportFrom(names=names):
+            return tuple(a.asname or a.name for a in names)
+        case ast.Global(names=names) | ast.Nonlocal(names=names):
+            return names
+        case ast.ExceptHandler(name=name) | ast.MatchAs(name=name) | ast.MatchStar(name=name) | ast.MatchMapping(rest=name):
+            return (name,) if name else ()
+    return ()
+
+
 #: A file worth re-parsing for imports griffe's module-level map does not carry: an
 #: **indented** import (nested in a function or a class body) or a star import. A
 #: module-level import is never indented, so the ordinary file — imports at the top and

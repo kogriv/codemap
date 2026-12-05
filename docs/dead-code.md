@@ -186,6 +186,25 @@ readers in different functions. So an unrelated `getattr(obj, "run")` in a modul
 every plugin's `run` look reached. The edges carry the route `references:dispatch`, graded **heuristic**; a
 function kept alive only by them is **low**, never certain.
 
+**Calls through literal `getattr` (R1-C152).** Fast and deep core builds can follow
+`getattr(Active(), "_dispatch")(value)` inside an ordinary function or method. They
+also follow the same call on a local assigned once by a preceding straight-line
+`receiver = Active()`. The inferred
+`calls:literal-getattr` edge makes the method on `Active` count as called. A method
+with the same name on another class gains no evidence from this site.
+
+The source must identify the unshadowed builtin, a plain class defined at the
+top level of the same module, and a unique undecorated method defined directly on
+that class. The route skips visible rebinding, ambiguous receiver assignments,
+custom constructors or attribute lookup, and classes with bases, decorators or
+metaclass keywords. A computed member name, an existence check with `hasattr`,
+or a call through a saved attribute supplies no evidence through this route.
+A named receiver must stay local through the lookup. Earlier uses that can
+expose the instance, such as assigning an alias, storing it in a container, or
+passing it to another callable, make the route uncertain. Direct literal
+lookups through unshadowed `getattr` and `hasattr` can reuse the same local.
+Runtime mutation can still change which callable is reached.
+
 ## Whitelist
 
 Some functions are wired by machinery codemap's static edges can't see — argparse

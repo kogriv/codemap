@@ -140,7 +140,7 @@ Each `(edge type, resolution)` pair now has a **grade** — an ordinal, never a 
 | Grade | What produced the edge | Values |
 |---|---|---|
 | `exact` | a binding read from the source | `self`, `module`, `local`, `imported`, `typed`, `class`, `construct`, `registry`, `flat`, `string-key`, `annotation`, `name`, `doc` |
-| `inferred` | a receiver type inferred by Jedi or from an annotated constructor parameter stored in a field | `deep`, `annotated-field` |
+| `inferred` | a receiver inferred by Jedi, from an annotated constructor field, or from same-module construction for a literal `getattr` call | `deep`, `annotated-field`, `literal-getattr` |
 | `heuristic` | a name match, not a binding — an honest over-approximation | `registry-candidate`, `protocol` |
 
 The vocabulary is closed (`codemap/model.py: RESOLUTIONS`) and guarded in both directions: every

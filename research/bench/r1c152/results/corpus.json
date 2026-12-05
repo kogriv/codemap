@@ -1,0 +1,10 @@
+{
+  "added_pairs": [],
+  "baseline_call_pairs": 1018,
+  "candidate_call_pairs": 1018,
+  "checkout": "Textualize/rich",
+  "literal_getattr_pairs": [],
+  "removed_pairs": [],
+  "revision": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+  "tier": "fast"
+}
