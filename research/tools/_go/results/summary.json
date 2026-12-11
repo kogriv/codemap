@@ -1,0 +1,1720 @@
+{
+  "codegraph": "1.6.4",
+  "configuration": {
+    "cgo": 0,
+    "goarch": "amd64",
+    "goos": "linux",
+    "tags": [],
+    "workers": 4
+  },
+  "gitnexus": "1.6.12",
+  "go": "1.26.8",
+  "gopls": "0.23.0",
+  "trees": {
+    "fixture": {
+      "baseline_sha256": "51da8abea9957e240e547ed7b5c5f09dbe301059e64b569c1083339f28ba94ff",
+      "baseline_wall_seconds": [
+        0.49,
+        0.11
+      ],
+      "go_list_agrees": true,
+      "import_items": 2,
+      "import_queries": 2,
+      "number_of_queries": 11,
+      "production_and_test_files": {
+        "production": 2,
+        "test": 1
+      },
+      "repeat_sha256": "51da8abea9957e240e547ed7b5c5f09dbe301059e64b569c1083339f28ba94ff",
+      "revision": "synthetic",
+      "tools": {
+        "codegraph": {
+          "all": {
+            "answer_coverage": 0.8181818181818182,
+            "answered_queries": 9,
+            "empty_answer_queries": 2,
+            "exact_coverage": 0.5454545454545454,
+            "exact_queries": 6,
+            "fn": 2,
+            "fp": 1,
+            "native_expected_items": 11,
+            "native_ok_queries": 10,
+            "native_statuses": {
+              "missing": 1,
+              "ok": 10
+            },
+            "precision_answered": 0.8888888888888888,
+            "queries": 11,
+            "recall_answered": 0.8,
+            "recall_end_to_end": 0.7272727272727273,
+            "same_name_extras": 0,
+            "scored_queries": 9,
+            "statuses": {
+              "missing": 2,
+              "ok": 9
+            },
+            "tp": 8,
+            "unanswered_expected_items": 1
+          },
+          "by_question_scope": {
+            "callers/production/interface": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 1.0,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "callers/production/static": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 0,
+              "fp": 1,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 0.5,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "callers/test/static": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 1.0,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "definition/production": {
+              "answer_coverage": 0.0,
+              "answered_queries": 0,
+              "empty_answer_queries": 0,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 0,
+              "native_ok_queries": 0,
+              "native_statuses": {
+                "missing": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": null,
+              "recall_end_to_end": null,
+              "same_name_extras": 0,
+              "scored_queries": 0,
+              "statuses": {
+                "missing": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "definition/production/interface": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 1.0,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "definition/production/static": {
+              "answer_coverage": 0.6666666666666666,
+              "answered_queries": 2,
+              "empty_answer_queries": 0,
+              "exact_coverage": 0.6666666666666666,
+              "exact_queries": 2,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 3,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 1.0,
+              "queries": 3,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 0.6666666666666666,
+              "same_name_extras": 0,
+              "scored_queries": 2,
+              "statuses": {
+                "missing": 1,
+                "ok": 2
+              },
+              "tp": 2,
+              "unanswered_expected_items": 1
+            },
+            "implementations/production": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 2,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 1.0,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 2,
+              "unanswered_expected_items": 0
+            },
+            "imports/production": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 1,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 1,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": 0.0,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "imports/test": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 1,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 1,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": 0.0,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            }
+          },
+          "index_wall_seconds": 1.08,
+          "query_sample_seconds_total": 0.886
+        },
+        "gitnexus": {
+          "all": {
+            "answer_coverage": 0.5454545454545454,
+            "answered_queries": 6,
+            "empty_answer_queries": 3,
+            "exact_coverage": 0.2727272727272727,
+            "exact_queries": 3,
+            "fn": 4,
+            "fp": 0,
+            "native_expected_items": 11,
+            "native_ok_queries": 10,
+            "native_statuses": {
+              "missing": 1,
+              "ok": 10
+            },
+            "precision_answered": 1.0,
+            "queries": 11,
+            "recall_answered": 0.42857142857142855,
+            "recall_end_to_end": 0.2727272727272727,
+            "same_name_extras": 0,
+            "scored_queries": 6,
+            "statuses": {
+              "ok": 6,
+              "unsupported": 5
+            },
+            "tp": 3,
+            "unanswered_expected_items": 4
+          },
+          "by_question_scope": {
+            "callers/production/interface": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 1.0,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "callers/production/static": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 1,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 1,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": 0.0,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "callers/test/static": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 1,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 1,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": 0.0,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "definition/production": {
+              "answer_coverage": 0.0,
+              "answered_queries": 0,
+              "empty_answer_queries": 0,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 0,
+              "native_ok_queries": 0,
+              "native_statuses": {
+                "missing": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": null,
+              "recall_end_to_end": null,
+              "same_name_extras": 0,
+              "scored_queries": 0,
+              "statuses": {
+                "unsupported": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "definition/production/interface": {
+              "answer_coverage": 0.0,
+              "answered_queries": 0,
+              "empty_answer_queries": 0,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": null,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 0,
+              "statuses": {
+                "unsupported": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 1
+            },
+            "definition/production/static": {
+              "answer_coverage": 0.0,
+              "answered_queries": 0,
+              "empty_answer_queries": 0,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 3,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": null,
+              "queries": 3,
+              "recall_answered": null,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 0,
+              "statuses": {
+                "unsupported": 3
+              },
+              "tp": 0,
+              "unanswered_expected_items": 3
+            },
+            "implementations/production": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 1,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 2,
+              "fp": 0,
+              "native_expected_items": 2,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": 0.0,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "imports/production": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 1.0,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "imports/test": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 1.0,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            }
+          },
+          "index_wall_seconds": 13.78,
+          "query_sample_seconds_total": 4.406
+        }
+      }
+    },
+    "replan": {
+      "baseline_sha256": "fe72ac10925238d0260ad8c8b20d9f8c3458cadd340a4cfd09dddfa2ffd56352",
+      "baseline_wall_seconds": [
+        7.76,
+        0.75
+      ],
+      "go_list_agrees": true,
+      "import_items": 23,
+      "import_queries": 6,
+      "number_of_queries": 22,
+      "production_and_test_files": {
+        "production": 85,
+        "test": 82
+      },
+      "repeat_sha256": "fe72ac10925238d0260ad8c8b20d9f8c3458cadd340a4cfd09dddfa2ffd56352",
+      "revision": "1682533c1cde19462d19ef02e6f09a56e2393ab5",
+      "tools": {
+        "codegraph": {
+          "all": {
+            "answer_coverage": 0.9545454545454546,
+            "answered_queries": 21,
+            "empty_answer_queries": 11,
+            "exact_coverage": 0.6818181818181818,
+            "exact_queries": 15,
+            "fn": 23,
+            "fp": 0,
+            "native_expected_items": 43,
+            "native_ok_queries": 22,
+            "native_statuses": {
+              "ok": 22
+            },
+            "precision_answered": 1.0,
+            "queries": 22,
+            "recall_answered": 0.4523809523809524,
+            "recall_end_to_end": 0.4418604651162791,
+            "same_name_extras": 0,
+            "scored_queries": 21,
+            "statuses": {
+              "ok": 21,
+              "unsupported": 1
+            },
+            "tp": 19,
+            "unanswered_expected_items": 1
+          },
+          "by_question_scope": {
+            "callers/production/interface": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 1.0,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "callers/production/static": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 3,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 4,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 1.0,
+              "queries": 3,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 4,
+              "unanswered_expected_items": 0
+            },
+            "callers/test/interface": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 1,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 0,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": null,
+              "recall_end_to_end": null,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "callers/test/static": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 2,
+              "exact_coverage": 1.0,
+              "exact_queries": 3,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 7,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 1.0,
+              "queries": 3,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 7,
+              "unanswered_expected_items": 0
+            },
+            "definition/production/interface": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 1.0,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "definition/production/static": {
+              "answer_coverage": 0.6666666666666666,
+              "answered_queries": 2,
+              "empty_answer_queries": 0,
+              "exact_coverage": 0.6666666666666666,
+              "exact_queries": 2,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 3,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 1.0,
+              "queries": 3,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 0.6666666666666666,
+              "same_name_extras": 0,
+              "scored_queries": 2,
+              "statuses": {
+                "ok": 2,
+                "unsupported": 1
+              },
+              "tp": 2,
+              "unanswered_expected_items": 1
+            },
+            "implementations/production": {
+              "answer_coverage": 1.0,
+              "answered_queries": 2,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 2,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 4,
+              "native_ok_queries": 2,
+              "native_statuses": {
+                "ok": 2
+              },
+              "precision_answered": 1.0,
+              "queries": 2,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 2,
+              "statuses": {
+                "ok": 2
+              },
+              "tp": 4,
+              "unanswered_expected_items": 0
+            },
+            "implementations/test": {
+              "answer_coverage": 1.0,
+              "answered_queries": 2,
+              "empty_answer_queries": 2,
+              "exact_coverage": 1.0,
+              "exact_queries": 2,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 0,
+              "native_ok_queries": 2,
+              "native_statuses": {
+                "ok": 2
+              },
+              "precision_answered": null,
+              "queries": 2,
+              "recall_answered": null,
+              "recall_end_to_end": null,
+              "same_name_extras": 0,
+              "scored_queries": 2,
+              "statuses": {
+                "ok": 2
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "imports/production": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 3,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 13,
+              "fp": 0,
+              "native_expected_items": 13,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": null,
+              "queries": 3,
+              "recall_answered": 0.0,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "imports/test": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 3,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 10,
+              "fp": 0,
+              "native_expected_items": 10,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": null,
+              "queries": 3,
+              "recall_answered": 0.0,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            }
+          },
+          "index_wall_seconds": 3.92,
+          "query_sample_seconds_total": 2.308
+        },
+        "gitnexus": {
+          "all": {
+            "answer_coverage": 0.8181818181818182,
+            "answered_queries": 18,
+            "empty_answer_queries": 6,
+            "exact_coverage": 0.7727272727272727,
+            "exact_queries": 17,
+            "fn": 1,
+            "fp": 0,
+            "native_expected_items": 43,
+            "native_ok_queries": 22,
+            "native_statuses": {
+              "ok": 22
+            },
+            "precision_answered": 1.0,
+            "queries": 22,
+            "recall_answered": 0.9743589743589743,
+            "recall_end_to_end": 0.8837209302325582,
+            "same_name_extras": 0,
+            "scored_queries": 18,
+            "statuses": {
+              "ok": 18,
+              "unsupported": 4
+            },
+            "tp": 38,
+            "unanswered_expected_items": 4
+          },
+          "by_question_scope": {
+            "callers/production/interface": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 1.0,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "callers/production/static": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 1,
+              "exact_coverage": 0.6666666666666666,
+              "exact_queries": 2,
+              "fn": 1,
+              "fp": 0,
+              "native_expected_items": 4,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 1.0,
+              "queries": 3,
+              "recall_answered": 0.75,
+              "recall_end_to_end": 0.75,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 3,
+              "unanswered_expected_items": 0
+            },
+            "callers/test/interface": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 1,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 0,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": null,
+              "recall_end_to_end": null,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "callers/test/static": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 2,
+              "exact_coverage": 1.0,
+              "exact_queries": 3,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 7,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 1.0,
+              "queries": 3,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 7,
+              "unanswered_expected_items": 0
+            },
+            "definition/production/interface": {
+              "answer_coverage": 0.0,
+              "answered_queries": 0,
+              "empty_answer_queries": 0,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": null,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 0,
+              "statuses": {
+                "unsupported": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 1
+            },
+            "definition/production/static": {
+              "answer_coverage": 0.0,
+              "answered_queries": 0,
+              "empty_answer_queries": 0,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 3,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": null,
+              "queries": 3,
+              "recall_answered": null,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 0,
+              "statuses": {
+                "unsupported": 3
+              },
+              "tp": 0,
+              "unanswered_expected_items": 3
+            },
+            "implementations/production": {
+              "answer_coverage": 1.0,
+              "answered_queries": 2,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 2,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 4,
+              "native_ok_queries": 2,
+              "native_statuses": {
+                "ok": 2
+              },
+              "precision_answered": 1.0,
+              "queries": 2,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 2,
+              "statuses": {
+                "ok": 2
+              },
+              "tp": 4,
+              "unanswered_expected_items": 0
+            },
+            "implementations/test": {
+              "answer_coverage": 1.0,
+              "answered_queries": 2,
+              "empty_answer_queries": 2,
+              "exact_coverage": 1.0,
+              "exact_queries": 2,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 0,
+              "native_ok_queries": 2,
+              "native_statuses": {
+                "ok": 2
+              },
+              "precision_answered": null,
+              "queries": 2,
+              "recall_answered": null,
+              "recall_end_to_end": null,
+              "same_name_extras": 0,
+              "scored_queries": 2,
+              "statuses": {
+                "ok": 2
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "imports/production": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 3,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 13,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 1.0,
+              "queries": 3,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 13,
+              "unanswered_expected_items": 0
+            },
+            "imports/test": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 3,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 10,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 1.0,
+              "queries": 3,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 10,
+              "unanswered_expected_items": 0
+            }
+          },
+          "index_wall_seconds": 32.11,
+          "query_sample_seconds_total": 13.553
+        }
+      }
+    },
+    "tgsh-open": {
+      "baseline_sha256": "22e1f30266fd23ba3f976c381822f61326fe136f723ee0cc42a244154dbc9550",
+      "baseline_wall_seconds": [
+        64.56,
+        1.05
+      ],
+      "go_list_agrees": true,
+      "import_items": 9,
+      "import_queries": 6,
+      "number_of_queries": 22,
+      "production_and_test_files": {
+        "production": 10,
+        "test": 7
+      },
+      "repeat_sha256": "22e1f30266fd23ba3f976c381822f61326fe136f723ee0cc42a244154dbc9550",
+      "revision": "0a2938e52b599974a21754778b7c467e6b912ac1",
+      "tools": {
+        "codegraph": {
+          "all": {
+            "answer_coverage": 0.8636363636363636,
+            "answered_queries": 19,
+            "empty_answer_queries": 13,
+            "exact_coverage": 0.5454545454545454,
+            "exact_queries": 12,
+            "fn": 10,
+            "fp": 0,
+            "native_expected_items": 23,
+            "native_ok_queries": 22,
+            "native_statuses": {
+              "ok": 22
+            },
+            "precision_answered": 1.0,
+            "queries": 22,
+            "recall_answered": 0.5,
+            "recall_end_to_end": 0.43478260869565216,
+            "same_name_extras": 0,
+            "scored_queries": 19,
+            "statuses": {
+              "missing": 1,
+              "ok": 19,
+              "unsupported": 2
+            },
+            "tp": 10,
+            "unanswered_expected_items": 3
+          },
+          "by_question_scope": {
+            "callers/production/interface": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 1.0,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "callers/production/static": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 1,
+              "exact_coverage": 0.6666666666666666,
+              "exact_queries": 2,
+              "fn": 1,
+              "fp": 0,
+              "native_expected_items": 3,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 1.0,
+              "queries": 3,
+              "recall_answered": 0.6666666666666666,
+              "recall_end_to_end": 0.6666666666666666,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 2,
+              "unanswered_expected_items": 0
+            },
+            "callers/test/interface": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 1,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 0,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": null,
+              "recall_end_to_end": null,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "callers/test/static": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 2,
+              "exact_coverage": 1.0,
+              "exact_queries": 3,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 5,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 1.0,
+              "queries": 3,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 5,
+              "unanswered_expected_items": 0
+            },
+            "definition/production/interface": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 1.0,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "definition/production/static": {
+              "answer_coverage": 0.0,
+              "answered_queries": 0,
+              "empty_answer_queries": 0,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 3,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": null,
+              "queries": 3,
+              "recall_answered": null,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 0,
+              "statuses": {
+                "missing": 1,
+                "unsupported": 2
+              },
+              "tp": 0,
+              "unanswered_expected_items": 3
+            },
+            "implementations/production": {
+              "answer_coverage": 1.0,
+              "answered_queries": 2,
+              "empty_answer_queries": 2,
+              "exact_coverage": 1.0,
+              "exact_queries": 2,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 0,
+              "native_ok_queries": 2,
+              "native_statuses": {
+                "ok": 2
+              },
+              "precision_answered": null,
+              "queries": 2,
+              "recall_answered": null,
+              "recall_end_to_end": null,
+              "same_name_extras": 0,
+              "scored_queries": 2,
+              "statuses": {
+                "ok": 2
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "implementations/test": {
+              "answer_coverage": 1.0,
+              "answered_queries": 2,
+              "empty_answer_queries": 1,
+              "exact_coverage": 1.0,
+              "exact_queries": 2,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 2,
+              "native_statuses": {
+                "ok": 2
+              },
+              "precision_answered": 1.0,
+              "queries": 2,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 2,
+              "statuses": {
+                "ok": 2
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "imports/production": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 3,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 6,
+              "fp": 0,
+              "native_expected_items": 6,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": null,
+              "queries": 3,
+              "recall_answered": 0.0,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "imports/test": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 3,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 3,
+              "fp": 0,
+              "native_expected_items": 3,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": null,
+              "queries": 3,
+              "recall_answered": 0.0,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            }
+          },
+          "index_wall_seconds": 1.3,
+          "query_sample_seconds_total": 2.327
+        },
+        "gitnexus": {
+          "all": {
+            "answer_coverage": 0.8181818181818182,
+            "answered_queries": 18,
+            "empty_answer_queries": 7,
+            "exact_coverage": 0.7272727272727273,
+            "exact_queries": 16,
+            "fn": 2,
+            "fp": 1,
+            "native_expected_items": 23,
+            "native_ok_queries": 22,
+            "native_statuses": {
+              "ok": 22
+            },
+            "precision_answered": 0.9444444444444444,
+            "queries": 22,
+            "recall_answered": 0.8947368421052632,
+            "recall_end_to_end": 0.7391304347826086,
+            "same_name_extras": 0,
+            "scored_queries": 18,
+            "statuses": {
+              "ok": 18,
+              "unsupported": 4
+            },
+            "tp": 17,
+            "unanswered_expected_items": 4
+          },
+          "by_question_scope": {
+            "callers/production/interface": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": 1.0,
+              "queries": 1,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "callers/production/static": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 1,
+              "exact_coverage": 0.3333333333333333,
+              "exact_queries": 1,
+              "fn": 2,
+              "fp": 1,
+              "native_expected_items": 3,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 0.5,
+              "queries": 3,
+              "recall_answered": 0.3333333333333333,
+              "recall_end_to_end": 0.3333333333333333,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "callers/test/interface": {
+              "answer_coverage": 1.0,
+              "answered_queries": 1,
+              "empty_answer_queries": 1,
+              "exact_coverage": 1.0,
+              "exact_queries": 1,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 0,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": null,
+              "recall_end_to_end": null,
+              "same_name_extras": 0,
+              "scored_queries": 1,
+              "statuses": {
+                "ok": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "callers/test/static": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 2,
+              "exact_coverage": 1.0,
+              "exact_queries": 3,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 5,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 1.0,
+              "queries": 3,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 5,
+              "unanswered_expected_items": 0
+            },
+            "definition/production/interface": {
+              "answer_coverage": 0.0,
+              "answered_queries": 0,
+              "empty_answer_queries": 0,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 1,
+              "native_statuses": {
+                "ok": 1
+              },
+              "precision_answered": null,
+              "queries": 1,
+              "recall_answered": null,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 0,
+              "statuses": {
+                "unsupported": 1
+              },
+              "tp": 0,
+              "unanswered_expected_items": 1
+            },
+            "definition/production/static": {
+              "answer_coverage": 0.0,
+              "answered_queries": 0,
+              "empty_answer_queries": 0,
+              "exact_coverage": 0.0,
+              "exact_queries": 0,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 3,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": null,
+              "queries": 3,
+              "recall_answered": null,
+              "recall_end_to_end": 0.0,
+              "same_name_extras": 0,
+              "scored_queries": 0,
+              "statuses": {
+                "unsupported": 3
+              },
+              "tp": 0,
+              "unanswered_expected_items": 3
+            },
+            "implementations/production": {
+              "answer_coverage": 1.0,
+              "answered_queries": 2,
+              "empty_answer_queries": 2,
+              "exact_coverage": 1.0,
+              "exact_queries": 2,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 0,
+              "native_ok_queries": 2,
+              "native_statuses": {
+                "ok": 2
+              },
+              "precision_answered": null,
+              "queries": 2,
+              "recall_answered": null,
+              "recall_end_to_end": null,
+              "same_name_extras": 0,
+              "scored_queries": 2,
+              "statuses": {
+                "ok": 2
+              },
+              "tp": 0,
+              "unanswered_expected_items": 0
+            },
+            "implementations/test": {
+              "answer_coverage": 1.0,
+              "answered_queries": 2,
+              "empty_answer_queries": 1,
+              "exact_coverage": 1.0,
+              "exact_queries": 2,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 1,
+              "native_ok_queries": 2,
+              "native_statuses": {
+                "ok": 2
+              },
+              "precision_answered": 1.0,
+              "queries": 2,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 2,
+              "statuses": {
+                "ok": 2
+              },
+              "tp": 1,
+              "unanswered_expected_items": 0
+            },
+            "imports/production": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 3,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 6,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 1.0,
+              "queries": 3,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 6,
+              "unanswered_expected_items": 0
+            },
+            "imports/test": {
+              "answer_coverage": 1.0,
+              "answered_queries": 3,
+              "empty_answer_queries": 0,
+              "exact_coverage": 1.0,
+              "exact_queries": 3,
+              "fn": 0,
+              "fp": 0,
+              "native_expected_items": 3,
+              "native_ok_queries": 3,
+              "native_statuses": {
+                "ok": 3
+              },
+              "precision_answered": 1.0,
+              "queries": 3,
+              "recall_answered": 1.0,
+              "recall_end_to_end": 1.0,
+              "same_name_extras": 0,
+              "scored_queries": 3,
+              "statuses": {
+                "ok": 3
+              },
+              "tp": 3,
+              "unanswered_expected_items": 0
+            }
+          },
+          "index_wall_seconds": 15.26,
+          "query_sample_seconds_total": 12.784
+        }
+      }
+    }
+  }
+}

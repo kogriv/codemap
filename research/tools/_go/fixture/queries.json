@@ -1,0 +1,114 @@
+{
+  "queries": [
+    {
+      "id": "pointer-call",
+      "kind": "definition",
+      "scope": "production",
+      "use": {
+        "file": "main.go",
+        "line": 11,
+        "column": 4
+      }
+    },
+    {
+      "id": "unrelated-call",
+      "kind": "definition",
+      "scope": "production",
+      "use": {
+        "file": "main.go",
+        "line": 12,
+        "column": 14
+      }
+    },
+    {
+      "id": "generic-call",
+      "kind": "definition",
+      "scope": "production",
+      "use": {
+        "file": "main.go",
+        "line": 13,
+        "column": 6
+      }
+    },
+    {
+      "id": "interface-call",
+      "kind": "definition",
+      "scope": "production",
+      "use": {
+        "file": "main.go",
+        "line": 16,
+        "column": 33
+      }
+    },
+    {
+      "id": "tagged-call",
+      "kind": "definition",
+      "scope": "production",
+      "use": {
+        "file": "alternate.go",
+        "line": 9,
+        "column": 4
+      }
+    },
+    {
+      "id": "pointer-callers",
+      "kind": "callers",
+      "scope": "production",
+      "target": {
+        "file": "lib/lib.go",
+        "line": 9,
+        "name": "Run",
+        "package": "example.invalid/gofixture/lib",
+        "receiver": "*A"
+      }
+    },
+    {
+      "id": "test-callers",
+      "kind": "callers",
+      "scope": "test",
+      "target": {
+        "file": "lib/lib.go",
+        "line": 9,
+        "name": "Run",
+        "package": "example.invalid/gofixture/lib",
+        "receiver": "*A"
+      }
+    },
+    {
+      "id": "interface-callers",
+      "kind": "callers",
+      "scope": "production",
+      "target": {
+        "file": "lib/lib.go",
+        "line": 4,
+        "name": "Run",
+        "package": "example.invalid/gofixture/lib",
+        "receiver": "Runner"
+      }
+    },
+    {
+      "id": "implementations",
+      "kind": "implementations",
+      "scope": "production",
+      "target": {
+        "file": "lib/lib.go",
+        "line": 3,
+        "name": "Runner",
+        "package": "example.invalid/gofixture/lib",
+        "receiver": ""
+      }
+    },
+    {
+      "id": "production-imports",
+      "kind": "imports",
+      "scope": "production",
+      "package": "example.invalid/gofixture"
+    },
+    {
+      "id": "test-imports",
+      "kind": "imports",
+      "scope": "test",
+      "package": "example.invalid/gofixture"
+    }
+  ]
+}

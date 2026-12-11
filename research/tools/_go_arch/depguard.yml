@@ -1,0 +1,20 @@
+version: "2"
+run:
+  relative-path-mode: gomod
+linters:
+  default: none
+  enable: [depguard]
+  settings:
+    depguard:
+      rules:
+        domain-local:
+          files:
+            - "**/internal/domain/*.go"
+            - "!$test"
+          deny:
+            - pkg: "github.com/kogriv/replan/"
+              desc: "domain-local: production domain may not import another package in this module"
+output:
+  formats:
+    json:
+      path: stdout

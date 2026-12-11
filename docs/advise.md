@@ -11,6 +11,7 @@ codemap advise                          # every need: codemap's coverage and the
 codemap advise "ts call graph"          # one need, by id or free words
 codemap advise --root .                 # the languages here, and the needs codemap does not cover for them
 codemap advise --lang rust              # the Rust recipe first: per audit axis, what to use and what to avoid
+codemap advise --lang go                # verified Go navigation and package-import advice
 codemap advise --tool import-linter     # one tool: every claim, the latest release seen, news
 codemap advise --news --days 30         # the feed
 codemap advise --refresh                # the lab's current catalog from main, no codemap release needed
@@ -57,9 +58,16 @@ tools come first; a lab tool appears in `use` only with a measured gain over the
 misleads on that language is listed under `avoid` with the number that says so.
 
 With a language filter, the overview starts with the recipe table and each need answer with its row (JSON key
-`recipe`). Without a filter nothing changes. Rust has a recipe today, measured on ripgrep against
-rust-analyzer: [`research/tools/_rust/README.md`](../research/tools/_rust/README.md),
-design [`design/recipe_rust.md`](design/recipe_rust.md) (R1-C111, R1-C112).
+`recipe`). Rust was measured on ripgrep against rust-analyzer.
+The Go recipe uses gopls for navigation, Go package metadata for imports,
+depguard for active-build import policy, and GitNexus for changed symbols and
+affected flows. Its policy row records when the tested go-arch-lint configuration
+also inspected inactive source. For package impact, the review row uses a
+reverse walk over the active imports. A mixed workspace can select a language
+explicitly.
+See the [Rust measurements](../research/tools/_rust/README.md) (R1-C111, R1-C112)
+and the Go measurements for [navigation and imports](../research/tools/_go/RESULTS.md)
+and [CI policy and diff review](../research/tools/_go_arch/TOOL_COMPARISON.md).
 
 ## The boundary in other answers
 

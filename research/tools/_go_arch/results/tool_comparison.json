@@ -1,0 +1,163 @@
+{
+  "cgo_enabled": 0,
+  "linters": {
+    "archlint": {
+      "allowed": {
+        "diagnostics": [],
+        "exit_code": 0,
+        "wall_seconds": 0.47
+      },
+      "clean": {
+        "diagnostics": [],
+        "exit_code": 0,
+        "wall_seconds": 0.46
+      },
+      "forbidden": {
+        "diagnostics": [
+          {
+            "column": 8,
+            "file": "internal/domain/codemap_pilot.go",
+            "from_component": "domain",
+            "import": "github.com/kogriv/replan/internal/storage/yamlformat",
+            "line": 3
+          }
+        ],
+        "exit_code": 1,
+        "wall_seconds": 0.47
+      },
+      "inactive": {
+        "diagnostics": [
+          {
+            "column": 8,
+            "file": "internal/domain/codemap_pilot_tagged.go",
+            "from_component": "domain",
+            "import": "github.com/kogriv/replan/internal/storage/yamlformat",
+            "line": 5
+          }
+        ],
+        "exit_code": 1,
+        "wall_seconds": 0.48
+      },
+      "test-only": {
+        "diagnostics": [],
+        "exit_code": 0,
+        "wall_seconds": 0.48
+      }
+    },
+    "depguard": {
+      "activated": {
+        "diagnostics": [
+          {
+            "column": 8,
+            "file": "internal/domain/codemap_pilot_tagged.go",
+            "from_linter": "depguard",
+            "line": 5
+          }
+        ],
+        "exit_code": 1,
+        "wall_seconds": 0.49
+      },
+      "allowed": {
+        "diagnostics": [],
+        "exit_code": 0,
+        "wall_seconds": 0.45
+      },
+      "clean": {
+        "diagnostics": [],
+        "exit_code": 0,
+        "wall_seconds": 0.71
+      },
+      "forbidden": {
+        "diagnostics": [
+          {
+            "column": 8,
+            "file": "internal/domain/codemap_pilot.go",
+            "from_linter": "depguard",
+            "line": 3
+          }
+        ],
+        "exit_code": 1,
+        "wall_seconds": 0.43
+      },
+      "inactive": {
+        "diagnostics": [],
+        "exit_code": 0,
+        "wall_seconds": 0.44
+      },
+      "test-only": {
+        "diagnostics": [],
+        "exit_code": 0,
+        "wall_seconds": 0.45
+      }
+    }
+  },
+  "linux_amd64": true,
+  "reviews": {
+    "replan": {
+      "cli_wall_seconds": 0.68,
+      "detect_changes": {
+        "affected_count": 4,
+        "changed_count": 6,
+        "changed_files": 7,
+        "risk_level": "medium"
+      },
+      "diff_sha256": "3337ec4336df191241c04d18b6776e157d91d604bbbd846e63dc3ed4d7fc6f18",
+      "index_wall_seconds": 41.61,
+      "mcp_seconds": [
+        0.482271,
+        0.080232
+      ],
+      "native_base_and_head_edges_equal": true,
+      "native_package_pairs": 14,
+      "no_change_summary": {
+        "affected_count": 0,
+        "changed_count": 0,
+        "message": "No changes detected.",
+        "risk_level": "none"
+      },
+      "package_scope_from_projection": {
+        "cmd/replan": 1,
+        "internal/app": 0,
+        "internal/storage/filestore": 1
+      },
+      "projected_import_pairs": 14,
+      "repeat_identical": true
+    },
+    "tgsh-open": {
+      "cli_wall_seconds": 0.68,
+      "detect_changes": {
+        "affected_count": 6,
+        "changed_count": 24,
+        "changed_files": 5,
+        "risk_level": "high"
+      },
+      "diff_sha256": "40e0ceb13dddc97e4a3c2ae965b3cb6c3610335807f17cba526629875ae9b4a2",
+      "index_wall_seconds": 14.08,
+      "mcp_seconds": [
+        0.293557,
+        0.044921
+      ],
+      "native_base_and_head_edges_equal": true,
+      "native_package_pairs": 6,
+      "no_change_summary": {
+        "affected_count": 0,
+        "changed_count": 0,
+        "message": "No changes detected.",
+        "risk_level": "none"
+      },
+      "package_scope_from_projection": {
+        "cmd/tgsh-open": 1,
+        "internal/inventorydb": 0
+      },
+      "projected_import_pairs": 6,
+      "repeat_identical": true
+    }
+  },
+  "slot_cpus": 4,
+  "versions": {
+    "gitnexus": "1.6.12",
+    "go": "1.26.8",
+    "go_arch_lint": "1.19.3",
+    "golangci_lint": "2.13.2"
+  }
+}

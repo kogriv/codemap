@@ -1,6 +1,6 @@
 [meta]
 schema = 1
-as_of = "2026-11-21T10:45:43Z"
+as_of = "2026-12-11T12:22:04Z"
 stale_after_days = 180
 repo = "https://github.com/kogriv/codemap"
 
@@ -971,20 +971,20 @@ tool = "codegraph"
 need = "multi-lang-graph"
 status = "measured"
 version = "1.6.4"
-checked = "2026-11-21"
-measured_on = ["rust"]
-evidence = "research/tools/_rust/README.md#navigation-r1r5"
-summary = "On ripgrep against rust-analyzer: callers of a plain function 13 of 13, through `dyn` 3 of 3, through generic forwarders 1 of 3; definitions precision 1.0 (23 of 25); module graph P 0.94 R 0.80; macro call sites not answered. Fails by omission, never confused a namesake. Other languages not measured."
+checked = "2026-12-11"
+measured_on = ["rust", "go"]
+evidence = "research/tools/_go/RESULTS.md#graph-results"
+summary = "On Go (RePlan and tgsh-open), 20/21 sampled caller identities and 5/5 local implementation identities matched. The Go import relation supplied 0/32 package pairs. On Rust (ripgrep), plain callers 13/13, dyn 3/3, generic forwarders 1/3; definitions precision 1.0 (23/25); module graph P 0.94 R 0.80; macro call sites unhandled."
 
 [[claim]]
 tool = "gitnexus"
 need = "multi-lang-graph"
 status = "measured"
 version = "1.6.12"
-checked = "2026-11-21"
-measured_on = ["rust"]
-evidence = "research/tools/_rust/README.md#navigation-r1r5"
-summary = "On ripgrep against rust-analyzer: callers of a plain function 2 of 13 (most test callers missed), through `dyn` 0 of 3, through generics 0 of 3; module graph P 0.99 R 0.56. An empty answer on Rust is not evidence of no use. Other languages not measured."
+checked = "2026-12-11"
+measured_on = ["rust", "go"]
+evidence = "research/tools/_go/RESULTS.md#graph-results"
+summary = "On Go (RePlan and tgsh-open), 18/21 caller identities, one extra caller, 5/5 local implementation identities and 32/32 package pairs. The tested CALLS projection lacks use-site positions. RePlan needed a larger index buffer. On Rust (ripgrep), plain callers 2/13, dyn 0/3, generic forwarders 0/3; module graph P 0.99 R 0.56."
 
 [[claim]]
 tool = "glean"
@@ -1722,6 +1722,199 @@ tool = "roam-code"
 need = "multi-lang-graph"
 status = "read"
 summary = "Per its README: a local SQLite code graph over 28 languages (Python, JavaScript, TypeScript, Go, Rust, Java, C#, PHP, Ruby and more); extraction depth varies by language. Not run by the lab."
+
+# ---------------------------------------------------------------- Go (R1-C154, R1-C155)
+
+[[need]]
+id = "go-package-imports"
+title = "Direct imports between Go packages in the active build"
+keywords = ["go", "go-package-imports", "imports", "dependencies", "package", "build", "tags"]
+languages = ["go"]
+codemap = "none"
+
+[[need]]
+id = "go-import-contract"
+title = "Enforce Go import boundaries and layer contracts in CI"
+keywords = ["architecture", "architectural", "layers", "policy", "rule", "rules", "forbidden", "imports", "check", "lint", "depguard", "go-arch-lint"]
+languages = ["go"]
+codemap = "none"
+
+[[need]]
+id = "go-diff-review"
+title = "Review a Go diff and trace its change impact"
+keywords = ["pull request", "pr", "changed symbols", "affected flows", "package", "impact", "dependents", "blast radius", "detect_changes"]
+languages = ["go"]
+codemap = "none"
+
+[[tool]]
+id = "gopls"
+name = "gopls"
+url = "https://go.dev/gopls/features/navigation"
+license = "BSD-3-Clause"
+interface = ["cli", "lsp"]
+languages = ["go"]
+watch = { kind = "none" }
+
+[[tool]]
+id = "go-list"
+name = "Go toolchain (go list)"
+url = "https://pkg.go.dev/cmd/go#hdr-List_packages_or_modules"
+license = "BSD-3-Clause"
+interface = ["cli"]
+languages = ["go"]
+watch = { kind = "none" }
+
+[[tool]]
+id = "depguard"
+name = "depguard (golangci-lint)"
+url = "https://golangci-lint.run/docs/linters/configuration/#depguard"
+license = "GPL-3.0"
+interface = ["cli"]
+languages = ["go"]
+watch = { kind = "github", name = "OpenPeeDeeP/depguard" }
+
+[[tool]]
+id = "go-arch-lint"
+name = "go-arch-lint"
+url = "https://github.com/fe3dback/go-arch-lint"
+license = "MIT"
+interface = ["cli"]
+languages = ["go"]
+watch = { kind = "github", name = "fe3dback/go-arch-lint" }
+
+[[claim]]
+tool = "gopls"
+need = "multi-lang-graph"
+status = "measured"
+version = "0.23.0"
+checked = "2026-12-11"
+measured_on = ["go"]
+rank = 1
+evidence = "research/tools/_go/RESULTS.md#native-references"
+summary = "Matched all 8 definition positions, 21 caller identities and 5 local implementation identities in the Go sample. The call hierarchy represents calls through interfaces at their declared methods; runtime targets remain outside that result."
+
+[[claim]]
+tool = "go-list"
+need = "go-package-imports"
+status = "measured"
+version = "1.26.8"
+checked = "2026-12-11"
+measured_on = ["go"]
+rank = 1
+evidence = "research/tools/_go/RESULTS.md#native-references"
+summary = "Matched 32/32 module-local package pairs against the typed source baseline. Run `go list -json ./...` and inspect Imports, TestImports and XTestImports under the selected build configuration."
+
+[[claim]]
+tool = "gitnexus"
+need = "go-package-imports"
+status = "measured"
+version = "1.6.12"
+checked = "2026-12-11"
+measured_on = ["go"]
+rank = 2
+evidence = "research/tools/_go/RESULTS.md#graph-results"
+summary = "Matched 32/32 module-local package pairs. RePlan indexing completed with a 1 GiB LadybugDB pool after the default 256 MiB pool failed."
+
+[[claim]]
+tool = "codegraph"
+need = "go-package-imports"
+status = "measured"
+version = "1.6.4"
+checked = "2026-12-11"
+measured_on = ["go"]
+evidence = "research/tools/_go/RESULTS.md#graph-results"
+summary = "The sampled Go indexes had import nodes but no imports edges. The package import projection found 0/32 module-local pairs."
+
+[[claim]]
+tool = "depguard"
+need = "go-import-contract"
+status = "measured"
+version = "2.2.1"
+checked = "2026-12-11"
+measured_on = ["go"]
+rank = 1
+evidence = "research/tools/_go_arch/TOOL_COMPARISON.md#import-policy"
+summary = "In golangci-lint 2.13.2 on RePlan, found the forbidden production import at line 3. Clean, allowed, external-test and inactive-tag controls passed. Enabling the tag produced the expected diagnostic."
+
+[[claim]]
+tool = "go-arch-lint"
+need = "go-import-contract"
+status = "measured"
+version = "1.19.3"
+checked = "2026-12-11"
+measured_on = ["go"]
+rank = 2
+evidence = "research/tools/_go_arch/TOOL_COMPARISON.md#import-policy"
+summary = "The tested direct component rules found the forbidden production import at line 3, with clean, allowed and external-test cases passing. They also flagged the tagged source file outside the active build."
+
+[[claim]]
+tool = "gitnexus"
+need = "go-diff-review"
+status = "measured"
+version = "1.6.12"
+checked = "2026-12-11"
+measured_on = ["go"]
+rank = 1
+evidence = "research/tools/_go_arch/TOOL_COMPARISON.md#diff-review"
+summary = "CLI and MCP detect_changes returned 6 changed symbols and 4 affected flows for RePlan and 24 symbols and 6 flows for tgsh-open. A separate active-package projection of IMPORTS supplied 20/20 native pairs across the two heads. Package closure required a reverse walk. RePlan indexing recorded flow-analysis limits."
+
+[[claim]]
+tool = "go-list"
+need = "go-diff-review"
+status = "measured"
+version = "1.26.8"
+checked = "2026-12-11"
+measured_on = ["go"]
+rank = 2
+evidence = "research/tools/_go_arch/TOOL_COMPARISON.md#diff-review"
+summary = "Use active production import pairs from each Go build snapshot and walk reverse imports from changed packages. That package reference agreed with the separately projected GitNexus imports on both historical diffs."
+
+[[recipe]]
+language = "go"
+need = "multi-lang-graph"
+summary = "Use gopls for Go definitions, caller navigation and interface implementations under the active build configuration."
+evidence = "research/tools/_go/RESULTS.md#recipe-decisions"
+use = [
+  { tool = "gopls", why = "matched all sampled local definition, caller and implementation identities; use the configured build and check interface dispatch scope" },
+]
+avoid = [
+  { tool = "codegraph", why = "the caller graph found 20/21 natural callers and added a false caller in the control; verify a missing edge before an impact decision" },
+  { tool = "gitnexus", why = "18/21 natural callers with one extra; the tested CALLS projection has no per-use coordinates for definitions" },
+]
+
+[[recipe]]
+language = "go"
+need = "go-package-imports"
+summary = "Use the Go toolchain's package metadata for direct imports and separate test imports."
+evidence = "research/tools/_go/RESULTS.md#recipe-decisions"
+use = [
+  { tool = "go-list", why = "matched all 32 scoped pairs and lets the agent inspect the selected build directly" },
+]
+avoid = [
+  { tool = "codegraph", why = "the tested Go indexes contained import nodes and supplied zero package import pairs" },
+]
+
+[[recipe]]
+language = "go"
+need = "go-import-contract"
+summary = "Enforce the production import policy of the selected Go build in CI."
+evidence = "research/tools/_go_arch/TOOL_COMPARISON.md#import-policy"
+use = [
+  { tool = "depguard", why = "found the forbidden import at its source line and distinguished active, inactive and test-only imports in the RePlan controls" },
+]
+avoid = [
+  { tool = "go-arch-lint", why = "for active-build enforcement, the tested component rules also flagged an inactive tagged file. Consider them when the policy intentionally covers that source" },
+]
+
+[[recipe]]
+language = "go"
+need = "go-diff-review"
+summary = "Use GitNexus for changed symbols and flows. Use active Go imports and a reverse walk for package impact."
+evidence = "research/tools/_go_arch/TOOL_COMPARISON.md#diff-review"
+use = [
+  { tool = "gitnexus", why = "detect_changes reported changed symbols and affected flows on both diffs. Check index warnings and treat the flow results within the reported analysis limits" },
+  { tool = "go-list", why = "use each revision's build configuration and walk reverse imports independently. The package scope is a separate calculation from GitNexus detect_changes" },
+]
 
 # ---------------------------------------------------------------- Rust (R1-C111, R1-C112)
 

@@ -2,11 +2,11 @@
 
 <!-- Generated from codemap/advise/data/ by `codemap advise --matrix`. Do not edit by hand: tests/test_r1c110_advise.py compares this file with the render. -->
 
-Catalog as of 2026-11-21. Agents get the same data through the MCP tool `advise` or `codemap advise`; `codemap advise --refresh` fetches the current catalog without a release.
+Catalog as of 2026-12-11. Agents get the same data through the MCP tool `advise` or `codemap advise`; `codemap advise --refresh` fetches the current catalog without a release.
 
 **Statuses.** `measured` — scored against the lab's truth, numbers in the card. `probed` — run on a real tree, not scored. `read only` — known from its docs or a survey; nobody here has run it. `rejected` — tried and unusable for that need.
 
-29 need(s), 62 tool(s); claims: 42 measured, 22 probed, 64 read, 10 rejected.
+32 need(s), 66 tool(s); claims: 50 measured, 22 probed, 64 read, 10 rejected.
 
 | need | codemap | best other tool | tools |
 |---|---|---|---|
@@ -26,11 +26,14 @@ Catalog as of 2026-11-21. Agents get the same data through the MCP tool `advise`
 | `complexity` Complexity metrics (cyclomatic, size) and a threshold in CI | — not covered | radon (read only) | 3 |
 | `security-patterns` Security patterns and leaked secrets | — not covered | codeql (read only) | 4 |
 | `dataflow-taint` Data flow and taint: where an input value can reach | — not covered | codeql (read only) | 3 |
-| `multi-lang-graph` Symbol and call graph for languages other than Python | — not covered | codegraph (measured) | 15 |
+| `multi-lang-graph` Symbol and call graph for languages other than Python | — not covered | gopls (measured) | 16 |
 | `frontend-dead-exports` Unused exports, files and dependencies in a JS/TS project | — not covered | fallow (read only) | 2 |
 | `structural-search` Structural (AST) pattern search and rewrite | — not covered | cocoindex-code (probed) | 5 |
 | `type-errors` Static type checking | — not covered | mypy (read only) | 2 |
 | `db-query-count` How many database queries a code path makes | — not covered | pytest-django (read only) | 1 |
+| `go-package-imports` Direct imports between Go packages in the active build | — not covered | go-list (measured) | 3 |
+| `go-import-contract` Enforce Go import boundaries and layer contracts in CI | — not covered | depguard (measured) | 2 |
+| `go-diff-review` Review a Go diff and trace its change impact | — not covered | gitnexus (measured) | 2 |
 | `rs-dead-code` Unused code in a Rust workspace, across crates | — not covered | codegraph (measured) | 5 |
 | `rs-module-cycles` Module cycles inside a Rust crate | — not covered | codegraph (measured) | 4 |
 | `rs-layers` Layer rules between the modules of a Rust crate, enforced in CI | — not covered | roam-code (measured) | 1 |
@@ -39,6 +42,19 @@ Catalog as of 2026-11-21. Agents get the same data through the MCP tool `advise`
 | `rs-api-semver` Breaking changes in a Rust crate's public API before a release | — not covered | cargo-semver-checks (read only) | 1 |
 | `rs-lint` Correctness and style lints for Rust | — not covered | clippy (probed) | 1 |
 | `rs-unused-deps` Unused dependencies in Cargo.toml | — not covered | cargo-machete (read only) | 2 |
+
+## Recipe for go — what to use, per axis
+
+The lab's measured choice per axis: native tools first, a lab tool only with a measured gain, and what to avoid.
+
+| axis | use | avoid |
+|---|---|---|
+| `multi-lang-graph` Use gopls for Go definitions, caller navigation and interface implementations under the active build configuration. | **gopls** — matched all sampled local definition, caller and implementation identities; use the configured build and check interface dispatch scope | **CodeGraph (colbymchenry)** — the caller graph found 20/21 natural callers and added a false caller in the control; verify a missing edge before an impact decision; **GitNexus** — 18/21 natural callers with one extra; the tested CALLS projection has no per-use coordinates for definitions |
+| `go-package-imports` Use the Go toolchain's package metadata for direct imports and separate test imports. | **Go toolchain (go list)** — matched all 32 scoped pairs and lets the agent inspect the selected build directly | **CodeGraph (colbymchenry)** — the tested Go indexes contained import nodes and supplied zero package import pairs |
+| `go-import-contract` Enforce the production import policy of the selected Go build in CI. | **depguard (golangci-lint)** — found the forbidden import at its source line and distinguished active, inactive and test-only imports in the RePlan controls | **go-arch-lint** — for active-build enforcement, the tested component rules also flagged an inactive tagged file. Consider them when the policy intentionally covers that source |
+| `go-diff-review` Use GitNexus for changed symbols and flows. Use active Go imports and a reverse walk for package impact. | **GitNexus** — detect_changes reported changed symbols and affected flows on both diffs. Check index warnings and treat the flow results within the reported analysis limits; **Go toolchain (go list)** — use each revision's build configuration and walk reverse imports independently. The package scope is a separate calculation from GitNexus detect_changes | — |
+
+Evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_go/RESULTS.md#recipe-decisions, https://github.com/kogriv/codemap/blob/main/research/tools/_go_arch/TOOL_COMPARISON.md#diff-review, https://github.com/kogriv/codemap/blob/main/research/tools/_go_arch/TOOL_COMPARISON.md#import-policy
 
 ## Recipe for rust — what to use, per axis
 
@@ -561,12 +577,15 @@ Evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_rust/READM
 **codemap:** — not covered
 
 **Other tools** (measured first; `read only` means the lab has not run it):
-- **CodeGraph (colbymchenry)** — measured · v1.6.4 · checked 2026-11-21 · MIT · on rust
-  On ripgrep against rust-analyzer: callers of a plain function 13 of 13, through `dyn` 3 of 3, through generic forwarders 1 of 3; definitions precision 1.0 (23 of 25); module graph P 0.94 R 0.80; macro call sites not answered. Fails by omission, never confused a namesake. Other languages not measured.
-  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#navigation-r1r5
-- **GitNexus** — measured · v1.6.12 · checked 2026-11-21 · PolyForm-Noncommercial-1.0.0 · on rust
-  On ripgrep against rust-analyzer: callers of a plain function 2 of 13 (most test callers missed), through `dyn` 0 of 3, through generics 0 of 3; module graph P 0.99 R 0.56. An empty answer on Rust is not evidence of no use. Other languages not measured.
-  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#navigation-r1r5
+- **gopls** — measured · v0.23.0 · checked 2026-12-11 · BSD-3-Clause · on go
+  Matched all 8 definition positions, 21 caller identities and 5 local implementation identities in the Go sample. The call hierarchy represents calls through interfaces at their declared methods; runtime targets remain outside that result.
+  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_go/RESULTS.md#native-references
+- **CodeGraph (colbymchenry)** — measured · v1.6.4 · checked 2026-12-11 · MIT · on rust, go
+  On Go (RePlan and tgsh-open), 20/21 sampled caller identities and 5/5 local implementation identities matched. The Go import relation supplied 0/32 package pairs. On Rust (ripgrep), plain callers 13/13, dyn 3/3, generic forwarders 1/3; definitions precision 1.0 (23/25); module graph P 0.94 R 0.80; macro call sites unhandled.
+  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_go/RESULTS.md#graph-results
+- **GitNexus** — measured · v1.6.12 · checked 2026-12-11 · PolyForm-Noncommercial-1.0.0 · on rust, go
+  On Go (RePlan and tgsh-open), 18/21 caller identities, one extra caller, 5/5 local implementation identities and 32/32 package pairs. The tested CALLS projection lacks use-site positions. RePlan needed a larger index buffer. On Rust (ripgrep), plain callers 2/13, dyn 0/3, generic forwarders 0/3; module graph P 0.99 R 0.56.
+  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_go/RESULTS.md#graph-results
 - **rust-analyzer** — probed · v1.96.0 · checked 2026-11-21 · MIT OR Apache-2.0 · on rust
   The lab's truth for Rust navigation: compiler front end, ready in 5 s on ripgrep, byte-identical over two runs, 20 of 20 sampled call sites right. Speaks LSP, not MCP: an agent needs a client.
   check it first: not scored by the lab: check it on a question whose answer you know first
@@ -691,6 +710,45 @@ No static tool sees this: the number of queries depends on the data and the ORM 
   The `django_assert_num_queries` and `django_assert_max_num_queries` fixtures fail a test when a code path makes more queries than allowed; Django's own `assertNumQueries` does the same in TestCase.
   check it first: not scored by the lab: check it on a question whose answer you know first
   https://github.com/pytest-dev/pytest-django
+
+### Direct imports between Go packages in the active build (`go-package-imports`)
+
+**codemap:** — not covered
+
+**Other tools** (measured first; `read only` means the lab has not run it):
+- **Go toolchain (go list)** — measured · v1.26.8 · checked 2026-12-11 · BSD-3-Clause · on go
+  Matched 32/32 module-local package pairs against the typed source baseline. Run `go list -json ./...` and inspect Imports, TestImports and XTestImports under the selected build configuration.
+  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_go/RESULTS.md#native-references
+- **GitNexus** — measured · v1.6.12 · checked 2026-12-11 · PolyForm-Noncommercial-1.0.0 · on go
+  Matched 32/32 module-local package pairs. RePlan indexing completed with a 1 GiB LadybugDB pool after the default 256 MiB pool failed.
+  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_go/RESULTS.md#graph-results
+- **CodeGraph (colbymchenry)** — measured · v1.6.4 · checked 2026-12-11 · MIT · on go
+  The sampled Go indexes had import nodes but no imports edges. The package import projection found 0/32 module-local pairs.
+  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_go/RESULTS.md#graph-results
+
+### Enforce Go import boundaries and layer contracts in CI (`go-import-contract`)
+
+**codemap:** — not covered
+
+**Other tools** (measured first; `read only` means the lab has not run it):
+- **depguard (golangci-lint)** — measured · v2.2.1 · checked 2026-12-11 · GPL-3.0 · on go
+  In golangci-lint 2.13.2 on RePlan, found the forbidden production import at line 3. Clean, allowed, external-test and inactive-tag controls passed. Enabling the tag produced the expected diagnostic.
+  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_go_arch/TOOL_COMPARISON.md#import-policy
+- **go-arch-lint** — measured · v1.19.3 · checked 2026-12-11 · MIT · on go
+  The tested direct component rules found the forbidden production import at line 3, with clean, allowed and external-test cases passing. They also flagged the tagged source file outside the active build.
+  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_go_arch/TOOL_COMPARISON.md#import-policy
+
+### Review a Go diff and trace its change impact (`go-diff-review`)
+
+**codemap:** — not covered
+
+**Other tools** (measured first; `read only` means the lab has not run it):
+- **GitNexus** — measured · v1.6.12 · checked 2026-12-11 · PolyForm-Noncommercial-1.0.0 · on go
+  CLI and MCP detect_changes returned 6 changed symbols and 4 affected flows for RePlan and 24 symbols and 6 flows for tgsh-open. A separate active-package projection of IMPORTS supplied 20/20 native pairs across the two heads. Package closure required a reverse walk. RePlan indexing recorded flow-analysis limits.
+  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_go_arch/TOOL_COMPARISON.md#diff-review
+- **Go toolchain (go list)** — measured · v1.26.8 · checked 2026-12-11 · BSD-3-Clause · on go
+  Use active production import pairs from each Go build snapshot and walk reverse imports from changed packages. That package reference agreed with the separately projected GitNexus imports on both historical diffs.
+  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_go_arch/TOOL_COMPARISON.md#diff-review
 
 ### Unused code in a Rust workspace, across crates (`rs-dead-code`)
 
@@ -836,16 +894,20 @@ No static tool sees this: the number of queries depends on the data and the ORM 
 | [Clippy](https://github.com/rust-lang/rust-clippy) | MIT OR Apache-2.0 | rust | rs-lint (probed) | — |
 | [cocoindex-code (ccc)](https://github.com/cocoindex-io/cocoindex-code) | Apache-2.0 |  | py-symbols (probed), semantic-search (probed), structural-search (probed), py-callers (rejected), py-impact (rejected) | [card](../research/tools/cocoindex-code.md) |
 | [code2flow](https://github.com/scottrogowski/code2flow) | MIT | python, javascript, ruby, php | multi-lang-graph (read only), py-callers (read only) | — |
-| [CodeGraph (colbymchenry)](https://github.com/colbymchenry/codegraph) | MIT | python, typescript, javascript, go, rust, java | multi-lang-graph (measured), py-callers (measured), py-imports (measured), py-symbols (measured), rs-dead-code (measured), rs-impact (measured), rs-module-cycles (measured), dead-code (probed), py-impact (probed), context-pack (read only) | [card](../research/tools/codegraph.md) |
+| [CodeGraph (colbymchenry)](https://github.com/colbymchenry/codegraph) | MIT | python, typescript, javascript, go, rust, java | go-package-imports (measured), multi-lang-graph (measured), py-callers (measured), py-imports (measured), py-symbols (measured), rs-dead-code (measured), rs-impact (measured), rs-module-cycles (measured), dead-code (probed), py-impact (probed), context-pack (read only) | [card](../research/tools/codegraph.md) |
 | [CodeQL](https://github.com/github/codeql) | MIT (queries/libraries); CLI/engine proprietary | python, javascript, typescript, go, rust, java, csharp, php, ruby | dataflow-taint (read only), security-patterns (read only) | — |
 | [CodeWiki (Google)](https://codewiki.google) | proprietary | any | repo-overview (read only) | — |
 | [Comby](https://github.com/comby-tools/comby) | Apache-2.0 | any | structural-search (read only) | — |
 | [Continue (@codebase)](https://github.com/continuedev/continue) | Apache-2.0 | any | semantic-search (read only) | — |
 | [coverage.py](https://github.com/nedbat/coveragepy) | Apache-2.0 | python | py-tests-for (read only) | — |
+| [depguard (golangci-lint)](https://golangci-lint.run/docs/linters/configuration/#depguard) | GPL-3.0 | go | go-import-contract (measured) | — |
 | [Doxygen](https://www.doxygen.nl) | GPL-2.0 | c, cpp, java, python, csharp, php | py-callers (read only) | — |
 | [fallow](https://github.com/fallow-rs/fallow) | MIT | typescript, javascript | duplicates (read only), frontend-dead-exports (read only) | — |
-| [GitNexus](https://github.com/abhigyanpatwari/GitNexus) | PolyForm-Noncommercial-1.0.0 | python, typescript, javascript, java, kotlin, csharp, go, rust, php, ruby, swift, c, cpp, dart | multi-lang-graph (measured), py-symbols (measured), rs-dead-code (measured), rs-impact (measured), rs-module-cycles (measured), diff-review (probed), py-callers (probed), py-impact (probed), py-imports (probed), repo-overview (probed), semantic-search (probed) | [card](../research/tools/gitnexus.md) |
+| [GitNexus](https://github.com/abhigyanpatwari/GitNexus) | PolyForm-Noncommercial-1.0.0 | python, typescript, javascript, java, kotlin, csharp, go, rust, php, ruby, swift, c, cpp, dart | go-diff-review (measured), go-package-imports (measured), multi-lang-graph (measured), py-symbols (measured), rs-dead-code (measured), rs-impact (measured), rs-module-cycles (measured), diff-review (probed), py-callers (probed), py-impact (probed), py-imports (probed), repo-overview (probed), semantic-search (probed) | [card](../research/tools/gitnexus.md) |
 | [Glean (Meta)](https://glean.software) | BSD-style |  | multi-lang-graph (read only) | — |
+| [go-arch-lint](https://github.com/fe3dback/go-arch-lint) | MIT | go | go-import-contract (measured) | — |
+| [Go toolchain (go list)](https://pkg.go.dev/cmd/go#hdr-List_packages_or_modules) | BSD-3-Clause | go | go-diff-review (measured), go-package-imports (measured) | — |
+| [gopls](https://go.dev/gopls/features/navigation) | BSD-3-Clause | go | multi-lang-graph (measured) | — |
 | [gpt-repository-loader](https://github.com/mpoon/gpt-repository-loader) | MIT | any | context-pack (read only) | — |
 | [grafema](https://github.com/Disentinel/grafema) | FSL-1.1-Apache-2.0 | javascript, typescript, python | py-symbols (probed), multi-lang-graph (read only), dataflow-taint (rejected), import-gate (rejected), py-callers (rejected), py-impact (rejected), py-imports (rejected) | [card](../research/tools/grafema.md) |
 | [Graphify](https://github.com/Graphify-Labs/graphify) | Apache-2.0 | python | py-callers (measured), py-imports (measured), py-symbols (measured), repo-overview (probed), multi-lang-graph (read only), py-impact (read only) | [card](../research/tools/graphify.md) |
