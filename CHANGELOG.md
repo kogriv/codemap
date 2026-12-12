@@ -5,11 +5,17 @@ the graph JSON has its own `SCHEMA_VERSION` (`codemap/model.py`), noted per entr
 
 ## [Unreleased]
 
+## [0.0.57] - 2026-12-12
+
+**MCP answer format 13**, graph schema **0.13**, devkit **v10** remain unchanged.
+No graph rebuild or hook update is needed when upgrading from 0.0.56.
+
 ### Added
-- **Project-scoped Codex usage** (R1-C157). Select `codemap devkit usage
-  --source codex --root .` to count direct requests. The report lists
-  possible calls inside wrappers separately and excludes them from the
-  share. The default remains Claude Code. [Scope and limits](docs/devkit.md#is-it-used-codemap-devkit-usage).
+- **Project-scoped Codex usage** (R1-C157). Run
+  `codemap devkit usage --source codex --root .` to count direct requests.
+  The report lists possible MCP calls inside wrappers separately. With
+  no direct observations the share is undefined. Claude Code remains the
+  default. [Scope and limits](docs/devkit.md#codex-sessions).
 
 ## [0.0.56] - 2026-12-12
 

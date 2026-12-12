@@ -1343,6 +1343,16 @@ field), schema 0.13, devkit v5 (no template changed). From PyPI, clean venvs, in
 | Russian tail | `devkit init --agents-lang ru` in a tree with a `.js` file | "this repository also has javascript" | "в этом репозитории есть ещё javascript" |
 | version | `codemap --version` | `codemap 0.0.43 · answer format 12 · schema 0.13` | `codemap 0.0.44 · answer format 12 · schema 0.13` |
 
+**0.0.57 — release checks registered before upload (2026-12-12).** R1-C157.
+Build the wheel and source distribution from the release commit. Check
+both with `twine check --strict`. Verify the installed wheel outside the
+checkout, then repeat with a fresh install from byte-verified PyPI downloads.
+Check the version, answer format 13, schema 0.13 and devkit v10 digest.
+Replay the [synthetic CLI comparison](../../research/bench/r1c157/README.md)
+against the published 0.0.56 wheel. Require a direct share of 3/5, separate
+wrapper counts, an undefined share for wrappers alone, project isolation
+and byte-identical Claude reports. Use no personal transcripts.
+
 **0.0.56 — release checks registered before upload (2026-12-12).** R1-C156 and R1-C113.
 Build the source and wheel distributions from the release commit and check
 both with `twine check --strict`. Repeat the wheel checks with verified
