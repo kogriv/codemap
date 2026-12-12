@@ -49,6 +49,9 @@ the tested snapshot and mutable-result boundaries.
 
 ## Repeat telemetry
 
+The [2026-12-12 follow-up](TRAFFIC-RESULTS.md) also checks literal
+calls inside wrappers and measures the current scoring path on 0.0.55.
+
 One Codemap conversation log and one recent Claude Code log for the Codemap
 workspace had zero directly recorded `pack` calls. The Codex log had 496 wrapper
 calls. Their nested call identities and arguments were outside the direct-event
