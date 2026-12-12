@@ -47,7 +47,16 @@ def test_rust_overview_starts_with_the_recipe(cat):
     md = answer_md(a)
     assert md.index("## Recipe for rust") < md.index("# What codemap covers")
     by = {r["need"]: r for r in a["recipe"]}
-    assert [x["tool"] for x in by["rs-module-cycles"]["use"]] == ["codegraph"]
+    cycles = by["rs-module-cycles"]
+    assert [x["tool"] for x in cycles["use"]] == ["codegraph"]
+    avoid = {x["tool"]: x["why"] for x in cycles["avoid"]}
+    assert "qualified" in by["rs-layers"]["use"][0]["why"]
+    assert "9/9" in cycles["use"][0]["why"]
+    assert "2/9" in avoid["gitnexus"]
+    assert "--acyclic" in avoid["cargo-modules"]
+    assert "--no-sysroot" in avoid["cargo-modules"]
+    for term in ("import", "call", "ripgrep"):
+        assert term in cycles["summary"].lower()
     assert {x["tool"] for x in by["rs-security-deps"]["use"]} == {"cargo-audit", "cargo-deny"}
     lab = {"codegraph", "gitnexus", "roam-code", "ontoindex", "graphlens-mcp"}
     assert not lab & {x["tool"] for x in by["rs-dead-code"]["use"]}

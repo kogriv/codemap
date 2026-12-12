@@ -113,6 +113,11 @@ item is dead code, and rustc still cannot see it.
 
 ### Architecture (`results/audit/cycles.json`, `results/audit/layers.json`)
 
+[Follow-up R1-C113 on bytes and isolated crates](r1c113/RESULTS.md#module-cycles)
+checks root and parent imports, module layouts and qualified calls separately.
+The `uses` graph omitted all four pairs of qualified calls without `use`.
+Layer policies that cover such calls need a separate check.
+
 `cargo-modules dependencies --acyclic` checks items, not modules. It fails on a type and its own method
 (`Hasher` ↔ `Hasher::default`) in 8 of the 9 library crates of the clean tree, so it cannot gate module cycles.
 The truth is its `uses` edges folded to files: 6 strongly connected components (5 natural, 1 grown by the plant).
@@ -168,7 +173,7 @@ Precision on the natural tree is not scored: natural clones have no objective tr
 |---|---|---|---|
 | security, deps, API, lint, unused deps | cargo-audit / cargo-deny, cargo-semver-checks, clippy, cargo-machete | nothing | — |
 | dead code | rustc for private items; rust-analyzer references for `pub` items across crates | CodeGraph's list is the closest, but library-only | GitNexus, OntoIndex and roam-code lists are 15 %, 18 % and 55 % live code; macro-called functions are called dead by all four; OntoIndex `audit` reports no Rust item |
-| module cycles | no usable native check | CodeGraph `cycles`, a CI gate | GitNexus finds half, roam-code none |
+| module cycles | Fold cargo-modules `uses` to files and compute SCCs | CodeGraph `cycles` for explicit imports | [A clean result leaves gaps](r1c113/RESULTS.md#module-cycles), especially for qualified calls |
 | module layers | nothing | nothing that works | a script over cargo-modules edges |
 | change impact | rust-analyzer, one level per request | CodeGraph `impact`: 78 % of the closure in one call (84 % of production callers) | GitNexus 28 %, roam-code 13 %: a short list is not a small blast radius; graphlens and OntoIndex cannot be asked about a trait method, and graphlens silently answers for an impl instead |
 | duplication | nothing | roam-code `clones` | not `duplicates`; jscpd (alone or inside OntoIndex) only exact copies, and alone only files under 1 000 lines unless told |

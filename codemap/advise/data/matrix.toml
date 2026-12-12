@@ -1,6 +1,6 @@
 [meta]
 schema = 1
-as_of = "2026-12-11T12:22:04Z"
+as_of = "2026-12-12T10:34:52Z"
 stale_after_days = 180
 repo = "https://github.com/kogriv/codemap"
 
@@ -2102,7 +2102,7 @@ status = "rejected"
 version = "0.27.0"
 checked = "2026-11-21"
 evidence = "research/tools/_rust/README.md#architecture-resultsauditcyclesjson-resultsauditlayersjson"
-reason = "`dependencies --acyclic` checks items, not modules: it fails on a type and its own method (`Hasher` and `Hasher::default`) in 8 of the 9 library crates of a clean ripgrep. Its `uses` edges are right and are the lab's truth for module cycles; the check is unusable as a gate."
+reason = "`dependencies --acyclic` checks items. It flagged cycles between types and their own methods (such as `Hasher` and `Hasher::default`) in 8 of 9 ripgrep library crates. For a module-level cross-check, fold `dependencies --no-sysroot` edges labelled `uses` to files and compute SCCs."
 summary = ""
 
 [[claim]]
@@ -2180,20 +2180,20 @@ tool = "codegraph"
 need = "rs-module-cycles"
 status = "measured"
 version = "1.6.4"
-checked = "2026-11-21"
+checked = "2026-12-12"
 measured_on = ["rust"]
-evidence = "research/tools/_rust/README.md#architecture-resultsauditcyclesjson-resultsauditlayersjson"
-summary = "`cycles` (exits 1, a CI gate): of 6 file-level module-cycle components, 3 exact, 2 inside a larger component, 1 missed; the planted cycle found."
+evidence = "research/tools/_rust/r1c113/RESULTS.md#module-cycles"
+summary = "`cycles` exactly matched the 11-file component in bytes 1.12.1. The index retained 10/10 reciprocal pairs. The command caught 9/9 explicit-import fixture cycles including `super::` and `crate::` and passed the acyclic control. On ripgrep it matched 3/6 components exactly, included 2 in larger components and missed 1."
 
 [[claim]]
 tool = "gitnexus"
 need = "rs-module-cycles"
 status = "measured"
 version = "1.6.12"
-checked = "2026-11-21"
+checked = "2026-12-12"
 measured_on = ["rust"]
-evidence = "research/tools/_rust/README.md#architecture-resultsauditcyclesjson-resultsauditlayersjson"
-summary = "`check --cycles`: 2 of 6 components exact, 1 partial, 3 missed; the planted cycle found."
+evidence = "research/tools/_rust/r1c113/RESULTS.md#module-cycles"
+summary = "`check --cycles` partially matched the 11-file component in bytes 1.12.1 with 4 files in common and 1 other. It caught 2/9 explicit-import fixture cycles, missed the return to `lib.rs` even via `crate::` and passed the acyclic control. On ripgrep it matched 2/6 components exactly, partially matched 1 and missed 3."
 
 [[claim]]
 tool = "roam-code"
@@ -2307,14 +2307,14 @@ avoid = [
 [[recipe]]
 language = "rust"
 need = "rs-module-cycles"
-summary = "No usable native check; CodeGraph `cycles` is the measured gate."
-evidence = "research/tools/_rust/README.md#architecture-resultsauditcyclesjson-resultsauditlayersjson"
+summary = "Use CodeGraph `cycles` in CI for explicit imports. A clean result leaves gaps. It missed 1 of 6 components on ripgrep. Check calls separately. CodeGraph, GitNexus and cargo-modules missed all four pairs of qualified calls without `use`."
+evidence = "research/tools/_rust/r1c113/RESULTS.md#module-cycles"
 use = [
-  { tool = "codegraph", why = "`cycles` found or covered 5 of 6 module-cycle components and the planted one; exits 1 in CI" },
+  { tool = "codegraph", why = "`cycles` exits 1 on detection. It matched the 11-file bytes component exactly and caught 9/9 explicit-import fixture cycles" },
 ]
 avoid = [
-  { tool = "cargo-modules", why = "`--acyclic` fires on every type and its own method" },
-  { tool = "gitnexus", why = "finds half" },
+  { tool = "cargo-modules", why = "Avoid `--acyclic`, which flags item cycles. To cross-check imports, fold `uses` edges from `cargo-modules dependencies --no-sysroot` to files and compute strongly connected components (SCCs)" },
+  { tool = "gitnexus", why = "Only a partial match on bytes and 2/9 explicit-import fixture cycles. It missed imports back to `lib.rs` even via `crate::`" },
   { tool = "roam-code", why = "none of 6, plus a false cycle" },
   { tool = "ontoindex", why = "its import cycles are not module cycles" },
 ]
@@ -2322,10 +2322,10 @@ avoid = [
 [[recipe]]
 language = "rust"
 need = "rs-layers"
-summary = "No native or lab tool states a working module layer rule on Rust; a small script over cargo-modules `uses` edges is the honest option."
+summary = "For a Rust import policy, apply your layer rules to the file graph from cargo-modules."
 evidence = "research/tools/_rust/README.md#architecture-resultsauditcyclesjson-resultsauditlayersjson"
 use = [
-  { tool = "cargo-modules", why = "its `uses` edges are exact: the input for a script that checks the rule" },
+  { tool = "cargo-modules", why = "Use its `uses` edges for imports. Check qualified calls separately if the rule also covers calls without `use`" },
 ]
 avoid = [
   { tool = "roam-code", why = "`fitness` missed the planted break and fired on an impossible dependency" },

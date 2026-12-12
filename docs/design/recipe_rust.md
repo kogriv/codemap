@@ -1,6 +1,8 @@
 # Design — a Rust recipe: native tools as the truth, the lab's tools measured against it
 
-**Status:** 🟡 pre-registered (2026-11-21), not started. **Backlog:** R1-C111.
+**Status:** measured 2026-11-21. **Backlog:** R1-C111 and R1-C112.
+The [R1-C113 follow-up](rust_module_cycles.md) qualifies the original cycle recommendation
+with [a second library and matched fixtures](../../research/tools/_rust/r1c113/RESULTS.md#module-cycles).
 **Gap:** [`gaps/no_recipe_outside_python_2026-11-21.md`](../../gaps/no_recipe_outside_python_2026-11-21.md).
 
 ## Problem in one paragraph

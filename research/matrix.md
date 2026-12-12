@@ -2,7 +2,7 @@
 
 <!-- Generated from codemap/advise/data/ by `codemap advise --matrix`. Do not edit by hand: tests/test_r1c110_advise.py compares this file with the render. -->
 
-Catalog as of 2026-12-11. Agents get the same data through the MCP tool `advise` or `codemap advise`; `codemap advise --refresh` fetches the current catalog without a release.
+Catalog as of 2026-12-12. Agents get the same data through the MCP tool `advise` or `codemap advise`; `codemap advise --refresh` fetches the current catalog without a release.
 
 **Statuses.** `measured` — scored against the lab's truth, numbers in the card. `probed` — run on a real tree, not scored. `read only` — known from its docs or a survey; nobody here has run it. `rejected` — tried and unusable for that need.
 
@@ -64,8 +64,8 @@ The lab's measured choice per axis: native tools first, a lab tool only with a m
 |---|---|---|
 | `multi-lang-graph` Exact answers come from rust-analyzer; for an agent over MCP, CodeGraph is the closest measured graph. | **rust-analyzer** — compiler-grade truth for definitions, callers, implementations; LSP, so the agent needs a client; **CodeGraph (colbymchenry)** — MCP graph closest to the truth: plain and `dyn` callers complete, misses generic forwarders and macros | **GitNexus** — 2 of 13 callers of a plain function, 0 through `dyn`: an empty answer is not no use |
 | `rs-dead-code` No lab tool is safe to act on. rustc covers private items; for `pub` items across crates, ask rust-analyzer for references (scriptable, exact). In a published library crate an unused `pub` item is API, in an internal crate it is dead. | **rustc (the Rust compiler)** — flags private and binary-crate items; blind to exported items of library crates; **rust-analyzer** — references per item give the exact cross-crate answer | **roam-code** — 55 % of its dead list is live code; **OntoIndex** — its audit lists no Rust item; the call-edge list is 18 % live code; **GitNexus** — 15 % of a no-callers list is live code, including `dyn` and generic paths; **CodeGraph (colbymchenry)** — closest (4.5 % false deaths) but library-only and calls macro-called functions dead |
-| `rs-module-cycles` No usable native check; CodeGraph `cycles` is the measured gate. | **CodeGraph (colbymchenry)** — `cycles` found or covered 5 of 6 module-cycle components and the planted one; exits 1 in CI | **cargo-modules** — `--acyclic` fires on every type and its own method; **GitNexus** — finds half; **roam-code** — none of 6, plus a false cycle; **OntoIndex** — its import cycles are not module cycles |
-| `rs-layers` No native or lab tool states a working module layer rule on Rust; a small script over cargo-modules `uses` edges is the honest option. | **cargo-modules** — its `uses` edges are exact: the input for a script that checks the rule | **roam-code** — `fitness` missed the planted break and fired on an impossible dependency |
+| `rs-module-cycles` Use CodeGraph `cycles` in CI for explicit imports. A clean result leaves gaps. It missed 1 of 6 components on ripgrep. Check calls separately. CodeGraph, GitNexus and cargo-modules missed all four pairs of qualified calls without `use`. | **CodeGraph (colbymchenry)** — `cycles` exits 1 on detection. It matched the 11-file bytes component exactly and caught 9/9 explicit-import fixture cycles | **cargo-modules** — Avoid `--acyclic`, which flags item cycles. To cross-check imports, fold `uses` edges from `cargo-modules dependencies --no-sysroot` to files and compute strongly connected components (SCCs); **GitNexus** — Only a partial match on bytes and 2/9 explicit-import fixture cycles. It missed imports back to `lib.rs` even via `crate::`; **roam-code** — none of 6, plus a false cycle; **OntoIndex** — its import cycles are not module cycles |
+| `rs-layers` For a Rust import policy, apply your layer rules to the file graph from cargo-modules. | **cargo-modules** — Use its `uses` edges for imports. Check qualified calls separately if the rule also covers calls without `use` | **roam-code** — `fitness` missed the planted break and fired on an impossible dependency |
 | `rs-impact` rust-analyzer is exact one level at a time; CodeGraph gives most of the depth-2 closure in one call. | **CodeGraph (colbymchenry)** — `impact -d 2`: recall 0.78, precision 0.90; **rust-analyzer** — exact, one call-hierarchy level per request | **GitNexus** — recall 0.28: a short list is not a small blast radius; **roam-code** — recall 0.13; **graphlens-mcp** — answers a trait-method question about a same-named impl, silently; **OntoIndex** — cannot be asked about a trait method |
 | `duplicates` No native tool finds cross-file clones; roam-code `clones` is the measured choice. | **roam-code** — `clones` finds exact and renamed copies, and keeps the renamed one after a rename | **jscpd** — exact copies only, and skips files over 1 000 lines unless told; **OntoIndex** — wraps jscpd: exact copies only |
 | `rs-security-deps` Native tools cover it; no lab tool adds anything. | **cargo-audit (RustSec)** — RustSec advisories against Cargo.lock; **cargo-deny** — advisories, licenses, bans, duplicate versions | — |
@@ -73,7 +73,7 @@ The lab's measured choice per axis: native tools first, a lab tool only with a m
 | `rs-lint` Native tools cover it; no lab tool adds anything. | **Clippy** — the ecosystem's lints; **rustc (the Rust compiler)** — compiler warnings, including unused private code | — |
 | `rs-unused-deps` Native tools cover it; no lab tool adds anything. | **cargo-machete** — fast, text search; **cargo-udeps** — exact, from compilation, nightly | — |
 
-Evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#architecture-resultsauditcyclesjson-resultsauditlayersjson, https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#audit-axes, https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#change-impact-resultsauditimpactjson, https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#dead-code-resultsauditdead_codejson, https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#duplication-resultsauditclonesjson, https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#the-recipe-by-axis
+Evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#architecture-resultsauditcyclesjson-resultsauditlayersjson, https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#audit-axes, https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#change-impact-resultsauditimpactjson, https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#dead-code-resultsauditdead_codejson, https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#duplication-resultsauditclonesjson, https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#the-recipe-by-axis, https://github.com/kogriv/codemap/blob/main/research/tools/_rust/r1c113/RESULTS.md#module-cycles
 
 ### Where a Python symbol is defined, and its dossier (`py-symbols`)
 
@@ -777,12 +777,12 @@ No static tool sees this: the number of queries depends on the data and the ORM 
 **codemap:** — not covered
 
 **Other tools** (measured first; `read only` means the lab has not run it):
-- **CodeGraph (colbymchenry)** — measured · v1.6.4 · checked 2026-11-21 · MIT · on rust
-  `cycles` (exits 1, a CI gate): of 6 file-level module-cycle components, 3 exact, 2 inside a larger component, 1 missed; the planted cycle found.
-  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#architecture-resultsauditcyclesjson-resultsauditlayersjson
-- **GitNexus** — measured · v1.6.12 · checked 2026-11-21 · PolyForm-Noncommercial-1.0.0 · on rust
-  `check --cycles`: 2 of 6 components exact, 1 partial, 3 missed; the planted cycle found.
-  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#architecture-resultsauditcyclesjson-resultsauditlayersjson
+- **CodeGraph (colbymchenry)** — measured · v1.6.4 · checked 2026-12-12 · MIT · on rust
+  `cycles` exactly matched the 11-file component in bytes 1.12.1. The index retained 10/10 reciprocal pairs. The command caught 9/9 explicit-import fixture cycles including `super::` and `crate::` and passed the acyclic control. On ripgrep it matched 3/6 components exactly, included 2 in larger components and missed 1.
+  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_rust/r1c113/RESULTS.md#module-cycles
+- **GitNexus** — measured · v1.6.12 · checked 2026-12-12 · PolyForm-Noncommercial-1.0.0 · on rust
+  `check --cycles` partially matched the 11-file component in bytes 1.12.1 with 4 files in common and 1 other. It caught 2/9 explicit-import fixture cycles, missed the return to `lib.rs` even via `crate::` and passed the acyclic control. On ripgrep it matched 2/6 components exactly, partially matched 1 and missed 3.
+  evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_rust/r1c113/RESULTS.md#module-cycles
 - **OntoIndex** — measured · v3.2.3 · checked 2026-11-21 · AGPL-3.0-or-later · on rust
   `audit` Import Cycles are function recursion, a call ring and a ring of markdown links: 0 of 6 module-cycle components.
   evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#architecture-resultsauditcyclesjson-resultsauditlayersjson
@@ -792,7 +792,7 @@ No static tool sees this: the number of queries depends on the data and the ORM 
 
 **Tried and rejected:**
 - **cargo-modules** — rejected · v0.27.0 · checked 2026-11-21 · MPL-2.0
-  why not: `dependencies --acyclic` checks items, not modules: it fails on a type and its own method (`Hasher` and `Hasher::default`) in 8 of the 9 library crates of a clean ripgrep. Its `uses` edges are right and are the lab's truth for module cycles; the check is unusable as a gate.
+  why not: `dependencies --acyclic` checks items. It flagged cycles between types and their own methods (such as `Hasher` and `Hasher::default`) in 8 of 9 ripgrep library crates. For a module-level cross-check, fold `dependencies --no-sysroot` edges labelled `uses` to files and compute SCCs.
   evidence: https://github.com/kogriv/codemap/blob/main/research/tools/_rust/README.md#architecture-resultsauditcyclesjson-resultsauditlayersjson
 
 ### Layer rules between the modules of a Rust crate, enforced in CI (`rs-layers`)
