@@ -2,7 +2,7 @@
 
 **Plan recorded 2026-12-12, before implementation.** [Reproduction](../../gaps/watch_lifetime_2026-12-12.md).
 
-**Accepted on Linux 2026-12-12.** [Results and replay](../../research/bench/r1c98/RESULTS.md).
+**Accepted on Linux 2026-12-12, release 0.0.55.** [Results and replay](../../research/bench/r1c98/RESULTS.md).
 
 ## Decisions
 

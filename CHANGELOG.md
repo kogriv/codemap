@@ -5,11 +5,22 @@ the graph JSON has its own `SCHEMA_VERSION` (`codemap/model.py`), noted per entr
 
 ## [Unreleased]
 
+## [0.0.55] - 2026-12-12
+
+**MCP answer format 13**, graph schema **0.13**, devkit **v9** remain unchanged.
+Restart watchers after upgrading. Existing graphs remain usable.
+
+### Added
+- **Measured Go recipes in `advise`** (R1-C154/R1-C155). The bundled catalogue
+  covers navigation, package imports, CI import policies and diff analysis.
+  [Tool comparisons](research/tools/_go_arch/TOOL_COMPARISON.md).
+
 ### Fixed
 - **Watcher lifetime and duplicate writes** (R1-C98). On POSIX, `watch` and
   `serve --watch` stop when their launching parent disappears. Use
   `--keep-alive` to opt out. A second local `watch` for the same graph
-  exits with status 2. [Operation and limits](docs/incremental.md#watch-lifetime-and-locks).
+  exits with status 2. Use the actual graph file for `-o` because a final
+  symlink is refused. [Operation and limits](docs/incremental.md#watch-lifetime-and-locks).
 
 ## [0.0.54] - 2026-12-05
 

@@ -1343,6 +1343,16 @@ field), schema 0.13, devkit v5 (no template changed). From PyPI, clean venvs, in
 | Russian tail | `devkit init --agents-lang ru` in a tree with a `.js` file | "this repository also has javascript" | "в этом репозитории есть ещё javascript" |
 | version | `codemap --version` | `codemap 0.0.43 · answer format 12 · schema 0.13` | `codemap 0.0.44 · answer format 12 · schema 0.13` |
 
+**0.0.55 — the release check, pre-registered before the upload (2026-12-12).** R1-C98.
+Build from a clean checkout and check both distributions with `twine check --strict`.
+Match the wheel and sdist SHA-256 digests against PyPI. In clean environments
+outside the checkout compare the 0.0.54 and 0.0.55 CLI flags. Only 0.0.55
+should offer `--keep-alive`. Replay the [Linux process probe](../../research/bench/r1c98/lifetime.py)
+against the installed 0.0.55 wheel, including racing writers, direct and uv
+parent loss, JSON and MCP STDIO reload and autonomous mode. Check the four
+bundled Go recipe rows with an empty catalogue cache, the installed version,
+answer format 13, graph schema 0.13 and the devkit v9 template digest.
+
 **0.0.54 — the release check, pre-registered before the upload (2026-12-05).** R1-C152.
 Install the published `codmap[mcp]` wheels for 0.0.53 and 0.0.54 in separate
 environments outside the source checkout. Run `research/bench/r1c152/replay.py`
