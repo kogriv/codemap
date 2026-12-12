@@ -1353,6 +1353,17 @@ parent loss, JSON and MCP STDIO reload and autonomous mode. Check the four
 bundled Go recipe rows with an empty catalogue cache, the installed version,
 answer format 13, graph schema 0.13 and the devkit v9 template digest.
 
+**0.0.55 published 2026-12-12:** [`codmap` 0.0.55](https://pypi.org/project/codmap/0.0.55/)
+from `b3646f5`, tagged `v0.0.55` on GitHub and GitLab. All eight
+[CI jobs](https://github.com/kogriv/codemap/actions/runs/48961317106) passed
+after updating the README count to 1621. Both distributions passed
+`twine check --strict`. PyPI downloads matched the build byte for byte.
+On m99, the installed PyPI wheel passed the process probe in a two-CPU
+slot. Idle writers exited in 0.227 s directly and 0.252 s via uv. Watched
+MCP and JSON servers exited with stdin open in 0.101 s and 0.227 s respectively.
+Only 0.0.55 offered `--keep-alive`. The bundled Go catalogue had all four rows.
+Answer format 13, schema 0.13 and the devkit v9 digest were verified.
+
 **0.0.54 — the release check, pre-registered before the upload (2026-12-05).** R1-C152.
 Install the published `codmap[mcp]` wheels for 0.0.53 and 0.0.54 in separate
 environments outside the source checkout. Run `research/bench/r1c152/replay.py`
