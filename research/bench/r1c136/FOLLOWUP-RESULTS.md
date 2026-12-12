@@ -16,8 +16,13 @@ is archived and R1-C136 stays open. [Preregistered design](FOLLOWUP.md).
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Click | 47 | 35 | 10 | 2 | +9.29 / 4.43 |
 | Rich | 33 | 23 | 7 | 3 | +2.58 / 0.67 |
-| Jinja | 87 | 36 | 47 | 4 | +8.94 / 22.53 |
+| Jinja | 89 | 36 | 47 | 6 | +8.94 / 22.53 |
 | Werkzeug | 68 | 32 | 24 | 12 | — |
+
+The 2026-12-12 replay corrected Jinja's total from 87 to 89 and its undecided
+count from 4 to 6. The archived [samples](results/v2/samples.jsonl.gz) record
+two each of `caller_not_run`, `unexercised` and `partly_run`. Neither the
+decided denominator nor the explicit hits changed.
 
 The released 0.0.50 wheel and the ablated candidate matched on recall,
 precision outcomes and caller completeness for all four projects. Fast
