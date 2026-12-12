@@ -5,6 +5,16 @@ the graph JSON has its own `SCHEMA_VERSION` (`codemap/model.py`), noted per entr
 
 ## [Unreleased]
 
+## [0.0.56] - 2026-12-12
+
+**MCP answer format 13**, graph schema **0.13**, devkit **v10**.
+Existing graphs remain usable. Upgrade the managed hook in each clone.
+
+### Changed
+- **Rust module cycles in `advise`** (R1-C113). The catalogue now distinguishes
+  import cycles from calls through qualified paths. Run `codemap advise --refresh`
+  to update an existing cache. [Measurements](research/tools/_rust/r1c113/RESULTS.md).
+
 ### Fixed
 - **Post-commit publication** (R1-C156, devkit v10). The background
   supervisor now runs in a separate process group from Git. A local

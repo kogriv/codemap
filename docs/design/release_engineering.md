@@ -1343,6 +1343,16 @@ field), schema 0.13, devkit v5 (no template changed). From PyPI, clean venvs, in
 | Russian tail | `devkit init --agents-lang ru` in a tree with a `.js` file | "this repository also has javascript" | "в этом репозитории есть ещё javascript" |
 | version | `codemap --version` | `codemap 0.0.43 · answer format 12 · schema 0.13` | `codemap 0.0.44 · answer format 12 · schema 0.13` |
 
+**0.0.56 — release checks registered before upload (2026-12-12).** R1-C156 and R1-C113.
+Build the source and wheel distributions from the release commit and check
+both with `twine check --strict`. Repeat the wheel checks with verified
+PyPI downloads in a fresh environment outside the source checkout. Check
+the version, schema 0.13, answer format 13, v10 template digest and bundled
+Rust cycle advice. Migrate the published 0.0.55 hook with local mode off
+and force a full commit. Expect no build or index. Run the
+[process and resident MCP probes](../../research/bench/r1c156/README.md)
+for background publication, foreground completion and recovery from failure.
+
 **0.0.55 — the release check, pre-registered before the upload (2026-12-12).** R1-C98.
 Build from a clean checkout and check both distributions with `twine check --strict`.
 Match the wheel and sdist SHA-256 digests against PyPI. In clean environments
