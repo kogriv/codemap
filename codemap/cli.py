@@ -1217,9 +1217,16 @@ def _devkit_dispatch(args) -> int:
     if cmd == "usage":
         import json as _json
 
-        from codemap.devkit.usage import count, render, transcripts_dir
-        d = _P(args.transcripts) if args.transcripts else transcripts_dir(root)
-        r = count(d, args.days)
+        if args.source == "codex":
+            from codemap.devkit import usage_codex
+            d = _P(args.transcripts) if args.transcripts else usage_codex.transcripts_dir()
+            r = usage_codex.count(d, args.days, root)
+            render = usage_codex.render
+        else:
+            from codemap.devkit import usage
+            d = _P(args.transcripts) if args.transcripts else usage.transcripts_dir(root)
+            r = usage.count(d, args.days)
+            render = usage.render
         print(_json.dumps(r, indent=2, sort_keys=True) if args.format == "json" else render(r), end="")
         return 0
     raise SystemExit(f"error: unknown devkit command {cmd}")
@@ -1772,10 +1779,12 @@ def build_parser() -> argparse.ArgumentParser:
     dx = dks.add_parser("index", help="Write the per-module digest the hooks read.")
     dx.add_argument("--root", default=".")
     dx.add_argument("--graph", default=None)
-    dus = dks.add_parser("usage", help="Count codemap MCP, codemap CLI and grep in local Claude Code transcripts.")
+    dus = dks.add_parser("usage", help="Count codemap MCP, codemap CLI and grep in local transcripts.")
+    dus.add_argument("--source", choices=["claude", "codex"], default="claude",
+                     help="Transcript format (default: claude).")
     dus.add_argument("--root", default=".")
     dus.add_argument("--days", type=int, default=7)
-    dus.add_argument("--transcripts", default=None, help="Transcripts directory (default: Claude Code's for --root).")
+    dus.add_argument("--transcripts", default=None, help="Override the source's transcript directory.")
     dus.add_argument("--format", choices=["markdown", "json"], default="markdown")
     dk.set_defaults(func=_cmd_devkit)
 

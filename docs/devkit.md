@@ -160,16 +160,43 @@ groups and comments in the region are kept.
 
 ## Is it used? `codemap devkit usage`
 
-It counts codemap MCP tools, console-script and module invocations in Bash, and grep usage
-(`Grep` plus `grep`/`rg` in Bash) for the last N days (`--days`). The source is the project's
-local Claude Code transcripts, including subagents. The report includes tool names and counts.
+By default (`--source claude`), this reads the project's local Claude Code transcripts,
+including subagents. It counts codemap MCP tools, console-script and module invocations in
+Bash, and grep usage (`Grep` plus `grep`/`rg` in Bash) for the last N days (`--days`, default 7).
+Choose one source per run. `--transcripts` overrides only the input directory.
 
-The share is **(MCP + CLI) / (MCP + CLI + grep)**. A Bash tool-use can count once in each
+The share is **(MCP + CLI) / (MCP + CLI + grep)**. A shell request can count once in each
 applicable category. The CLI scan supports simple command positions such as `codemap`,
 `.venv/bin/codemap`, `python -m codemap` and `uv run codemap`. It does not expand shell
-functions, here-documents or remote commands. Codex transcripts are outside the scope.
+functions, here-documents or remote commands.
 In JSON, `codemap` and `codemap_total` still describe MCP. Read `codemap_cli_total`
-for CLI and `share` for the basis, numerator, denominator and fraction.
+for CLI and `share` for the basis, numerator, denominator and fraction. With no direct
+observations the fraction is `null` (— in Markdown).
+
+### Codex sessions
+
+```sh
+codemap devkit usage --source codex --root . --days 7 --format json
+```
+
+Codex scans JSONL files under `$CODEX_HOME/sessions` (default `~/.codex/sessions`),
+skipping symlinked files. Each file starts with unknown scope. The latest `session_meta`
+or `turn_context`, even before the window, must give an absolute `cwd` at or below
+`--root`. Invalid context clears scope. The comparison normalizes paths without following
+aliases or checking subprocess working directories. Each timestamped request in the window
+counts once across files by `call_id` (fallback `id`). Results and messages are ignored.
+Diagnostics include missing scope, malformed records, duplicate requests and unreadable files.
+
+Direct MCP calls and literal commands in `exec_command`, `shell_command` and simple `shell`
+argument lists describe requests with unknown outcomes. Only bounded tool identifiers and
+counts are taken from the logs for display. The reader never executes transcript text.
+
+`wrappers.total` counts `exec` and `functions.exec` wrappers. A wrapper with one or more
+literal calls such as `tools.mcp__codemap__query(...)` or `tools["mcp__codemap__query"](...)`
+adds one to `wrappers.candidates`. A Codemap tool prefix without a matching call, including
+in a string or comment, adds one to `wrappers.mentions_only`. This text scan cannot tell
+whether a branch ran or how often. It skips aliases, generated names and embedded shell
+commands. All wrappers stay outside the share.
 
 ## Keeping the devkit current
 

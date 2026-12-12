@@ -15,6 +15,7 @@ import re
 import shlex
 import time
 from collections import Counter
+from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
@@ -84,7 +85,7 @@ def _python_module(args: list[str]) -> str | None:
     return None
 
 
-def _uses_cli(command: str) -> bool:
+def _shell_commands(command: str) -> Iterator[list[str]]:
     def trivia(match):
         token = match[0]
         if token.startswith("#") or token == "\\\n":
@@ -101,15 +102,15 @@ def _uses_cli(command: str) -> bool:
     try:
         tokens = list(lexer)
     except ValueError:
-        return False
+        return
     if "<<" in tokens:  # shell input bodies are data
-        return False
+        return
     words = []
     arithmetic = False
     for token in tokens:
         if set(token) <= _SHELL_SEPARATORS:
-            if not arithmetic and _cli_command(words):
-                return True
+            if words:
+                yield words
             words = []
             if "((" in token:
                 arithmetic = True
@@ -117,7 +118,12 @@ def _uses_cli(command: str) -> bool:
                 arithmetic = False
         elif not arithmetic:
             words.append(token)
-    return _cli_command(words)
+    if words:
+        yield words
+
+
+def _uses_cli(command: str) -> bool:
+    return any(_cli_command(words) for words in _shell_commands(command))
 
 
 def transcripts_dir(root: Path) -> Path:
@@ -131,7 +137,7 @@ def _ts(obj: dict) -> float | None:
         return None
     try:
         return datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp()
-    except ValueError:
+    except (ValueError, OverflowError, OSError):
         return None
 
 
