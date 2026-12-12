@@ -37,15 +37,15 @@ from codemap.query import Query
 
 # Every top-level component of codemap that exists today. `exhaustive` is about a *new*
 # one appearing, so the baseline has to name all of them or it is red before we start.
-# A topological order of codemap's *real* cross-layer imports, not the shipped contract's
-# ten-layer view: `codemap.toml` names the layers a reader should think in, and leaves the
-# six leaf modules undeclared (harmless — an undeclared layer is inert unless `exhaustive`).
+# This list orders components topologically by codemap's cross-layer imports.
+# The shipped `codemap.toml` leaves some leaf modules undeclared, which is harmless
+# unless `exhaustive` is enabled.
 # Here every component must be named, or the baseline is red before a mutation is applied
 # and the mutation proves nothing. The baseline assertion in each test guards this list:
 # if it goes stale, the failure says so rather than passing quietly.
 REAL_LAYERS = ["__main__", "cli", "devkit", "incremental", "extract", "serve", "advise", "apidiff", "arch", "diagnostics",
                "freshness", "integrations", "provenance", "query", "store", "model",
-               "tomlio", "watch", "scope", "atomic"]
+               "tomlio", "watch", "watch_lifetime", "scope", "atomic"]
 
 SRC = __import__("pathlib").Path(__file__).resolve().parent.parent / "codemap"
 

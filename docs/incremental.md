@@ -266,3 +266,32 @@ Worth knowing before relying on it:
   file, the watcher does not advance its baseline — a server quietly answering from the old
   graph while believing it is current is exactly the staleness issue #3 removed. Build
   failures are reported once per tree version, so a broken tree does not spam.
+
+### Watch lifetime and locks
+
+On POSIX, `codemap watch` and `codemap serve --watch` (including MCP) follow
+the lifetime of the parent they see at startup. A writer can finish a build
+already in progress. A watched server can exit during a request, even with its
+input pipe open. Plain `serve` still follows the client connection.
+
+If a launcher deliberately starts a long-lived writer and then exits, use
+`codemap watch ./pkg -o graph.json --keep-alive`. The same option works with
+`serve --watch`. It only disables the owner check. Run your own supervisor
+for background operation and keep the server's stdin open. EOF still stops it.
+
+Linux also checks the parent of an intervening `uv run` when procfs exposes
+that launcher. Other wrappers should stay alive or use `exec` to replace
+themselves. A parent already gone at startup cannot be identified. Windows
+uses the writer lock and normal process or connection lifetime.
+
+Each writer holds a local OS lock on `<graph>.watch.lock` across rebuilds.
+A second writer exits with status 2 and reports the owner PID when available.
+Stop the existing writer or choose another output. The file stays in place
+after exit, including a crash. Its PID alone cannot tell you whether the lock
+is held. Leave it in place so every writer sees the same lock. Multiple readers
+can follow the graph. Coordinate manual `build`, `refresh` and older versions
+separately because they do not participate in this lock.
+
+Use the actual graph file for `-o`. A symlink in the final component is
+refused to protect its target. A directory alias and the original directory
+share the same lock. Keep the directory path stable while the writer runs.

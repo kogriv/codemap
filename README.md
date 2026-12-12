@@ -200,6 +200,10 @@ codemap watch ./pkg -o graph.json &
 codemap serve --graph graph.json --watch
 ```
 
+Run one `watch` writer per graph. Any number of servers can follow it. On POSIX,
+both watchers stop when their launching parent disappears. Use `--keep-alive`
+for a watcher intended to outlive its wrapper. See [watch lifetime and locks](docs/incremental.md#watch-lifetime-and-locks).
+
 The local MCP server uses the permissions of the process that starts it. Use it with a
 trusted client and graph. `--source-root` bounds `source` reads. `diff(base)` reads an
 explicit baseline graph, and `check(root)` reads a contract from the selected directory.

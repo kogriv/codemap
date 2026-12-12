@@ -5,6 +5,12 @@ the graph JSON has its own `SCHEMA_VERSION` (`codemap/model.py`), noted per entr
 
 ## [Unreleased]
 
+### Fixed
+- **Watcher lifetime and duplicate writes** (R1-C98). On POSIX, `watch` and
+  `serve --watch` stop when their launching parent disappears. Use
+  `--keep-alive` to opt out. A second local `watch` for the same graph
+  exits with status 2. [Operation and limits](docs/incremental.md#watch-lifetime-and-locks).
+
 ## [0.0.54] - 2026-12-05
 
 **MCP answer format 13**, graph schema **0.13**, devkit **v9**.

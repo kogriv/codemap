@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import math
 import os
 import json
 import sys
@@ -450,14 +451,48 @@ def _cmd_watch(args) -> int:
     Pair it with `codemap serve --watch` for the full source→answer loop; run it alone to
     keep a graph current for CI or for cold `codemap query` calls.
     """
-    import argparse as _argparse
-    from codemap.watch import DebouncedPoller, scope_probe
+    from codemap.watch_lifetime import OwnerGone, WatchLockError, writer_lock
 
+    if _invalid_watch_interval(args):
+        return 2
+    owner = _watch_owner(args)
     if _refuse_bad_roots(args):
         return 2
+    if os.path.basename(args.out) in ("", ".", ".."):
+        print(f"[watch] {args.out}: specify a graph file with -o", file=sys.stderr)
+        return 2
+    try:
+        with writer_lock(Path(args.out)):
+            return _watch_loop(args, owner)
+    except WatchLockError as exc:
+        print(f"[watch] {args.out}: {exc}", file=sys.stderr)
+        return 2
+    except OwnerGone:
+        return 0
+
+
+def _invalid_watch_interval(args) -> bool:
+    if not math.isfinite(args.interval) or args.interval < 0:
+        print("[watch] --interval must be finite and non-negative", file=sys.stderr)
+        return True
+    return False
+
+
+def _watch_owner(args):
+    if os.name == "posix" and not getattr(args, "keep_alive", False):
+        from codemap.watch_lifetime import WatchOwner
+        return WatchOwner()
+    return None
+
+
+def _watch_loop(args, owner) -> int:
+    from codemap.watch import DebouncedPoller, scope_probe
+
+    if owner:
+        owner.check()
     consumers = tuple(args.consumer or ())
     docs = tuple(args.docs or ())
-    build_args = _argparse.Namespace(
+    build_args = argparse.Namespace(
         path=args.path, out=args.out, deep=args.deep, consumer=args.consumer,
         docs=args.docs, mode=args.mode, incremental=True,
         repeat=getattr(args, "repeat", None) or 1,
@@ -466,6 +501,8 @@ def _cmd_watch(args) -> int:
     reported: set[str] = set()
 
     def rebuild(scope_id: str) -> bool:
+        if owner:
+            owner.check()
         started = time.monotonic()
         try:
             # `build` prints the output path on stdout; in a loop that is repeated noise,
@@ -501,9 +538,12 @@ def _cmd_watch(args) -> int:
         # sidecar records the scope_id the graph was built from (M19.A), so "already
         # behind" is a comparison, not a guess.
         rebuild(current)
+    if owner:
+        owner.check()
     poller = DebouncedPoller(probe, rebuild, interval=args.interval,
                              debounce=args.debounce,
-                             quick_debounce=args.quick_debounce, size=probe.size)
+                             quick_debounce=args.quick_debounce, size=probe.size,
+                             sleep=owner.sleep if owner else time.sleep)
     print(f"[watch] {args.path} → {args.out} (poll {args.interval}s, debounce "
           f"{args.quick_debounce}s for ≤{DebouncedPoller.QUICK_MAX} file(s), "
           f"{args.debounce}s for a burst; Ctrl-C to stop)", file=sys.stderr)
@@ -1272,6 +1312,38 @@ def _cmd_serve(args) -> int:
     Default transport is line-delimited JSON over stdio; ``--mcp`` serves the same
     ops over the Model Context Protocol instead (needs the optional `mcp` extra).
     """
+    if not args.watch:
+        if args.keep_alive:
+            print("error: serve --keep-alive requires --watch", file=sys.stderr)
+            return 2
+        return _serve(args)
+    if _invalid_watch_interval(args):
+        return 2
+    # Explicit argv means an embedding caller owns the Python process.
+    owner = _watch_owner(args) if getattr(args, "_cli_process", False) else None
+    if not owner:
+        return _serve(args)
+
+    import threading
+    done = threading.Event()
+
+    def guard() -> None:
+        # Both transports can block indefinitely reading stdin. Only the CLI
+        # reader can abandon the process this way: it has nothing to publish.
+        while not done.wait(0.2):
+            if not owner.alive():
+                os._exit(0)
+
+    monitor = threading.Thread(target=guard, name="codemap-owner", daemon=True)
+    monitor.start()
+    try:
+        return _serve(args)
+    finally:
+        done.set()
+        monitor.join()
+
+
+def _serve(args) -> int:
     from codemap.serve.session import Session
     graph, mtime = _graph_from(args, snapshot=True)
     session = Session(graph, source_root=args.source_root, served_mtime=mtime,
@@ -1363,6 +1435,9 @@ def _add_poll_options(p, *, debounce: float, debounce_help: str) -> None:
     The two halves want *different* debounces, which is why it is a parameter: a source
     tree is edited in bursts, an artifact is written once.
     """
+    p.add_argument("--keep-alive", action="store_true",
+                   help="Keep watching after the launching parent exits (POSIX). "
+                        "Does not daemonize or ignore server EOF.")
     p.add_argument("--interval", type=float, default=1.0,
                    help="Seconds between polls (default: 1.0).")
     p.add_argument("--debounce", type=float, default=debounce, help=debounce_help)
@@ -1727,6 +1802,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     raw = list(sys.argv[1:] if argv is None else argv)
     args = build_parser().parse_args(raw)
+    args._cli_process = argv is None
     args._argv = raw  # M18: kept so `build` can record its own invocation (refresh)
     try:
         return args.func(args)
