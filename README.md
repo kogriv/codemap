@@ -18,7 +18,7 @@ without a release.
 
 [![CI](https://github.com/kogriv/codemap/actions/workflows/ci.yml/badge.svg)](https://github.com/kogriv/codemap/actions/workflows/ci.yml)
 
-**Status:** 🟢 M0–M20 implemented + research track (R1/R2) — schema 0.13, **1595 tests with no failures in
+**Status:** 🟢 M0–M20 implemented + research track (R1/R2) — schema 0.13, **1621 tests with no failures in
 the Python 3.12 acceptance run** ([CI](docs/ci.md) runs the full suite on Python 3.11–3.14, including the
 dogfood pass, determinism, wheel smoke, and ctags/SCIP interop with the real CLIs), warm serve surface with 32 ops (29 exposed
 as MCP tools), and SCIP export. See **[DESIGN.md](DESIGN.md)** (product design &
