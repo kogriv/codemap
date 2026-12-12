@@ -1353,6 +1353,15 @@ against the published 0.0.56 wheel. Require a direct share of 3/5, separate
 wrapper counts, an undefined share for wrappers alone, project isolation
 and byte-identical Claude reports. Use no personal transcripts.
 
+**0.0.57 published 2026-12-12.** [PyPI](https://pypi.org/project/codmap/0.0.57/)
+matches `dd4fc81`, tagged `v0.0.57` on GitHub and GitLab. All eight
+[CI jobs](https://github.com/kogriv/codemap/actions/runs/48996399370) passed.
+Twine checked both archives in strict mode. Downloads matched the build
+byte for byte. Both wheel installs passed the checks above on m99 with
+Python 3.12.16 in one-CPU slots. The mixed sample returned 3/5 and the
+wrapper-only sample returned null. All six Claude reports matched 0.0.56
+byte for byte under both default and explicit source selection.
+
 **0.0.56 — release checks registered before upload (2026-12-12).** R1-C156 and R1-C113.
 Build the source and wheel distributions from the release commit and check
 both with `twine check --strict`. Repeat the wheel checks with verified
