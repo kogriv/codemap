@@ -1353,6 +1353,15 @@ and force a full commit. Expect no build or index. Run the
 [process and resident MCP probes](../../research/bench/r1c156/README.md)
 for background publication, foreground completion and recovery from failure.
 
+**0.0.56 published 2026-12-12.** [PyPI](https://pypi.org/project/codmap/0.0.56/)
+matches `9b96918`, tagged `v0.0.56` on both mirrors. All eight
+[CI jobs](https://github.com/kogriv/codemap/actions/runs/48985793356) passed.
+Twine 7 checked both distributions in strict mode. Both PyPI downloads
+matched the originals byte for byte. The installed build and PyPI wheels
+passed the checks above on m99 with Python 3.12.16 in two-CPU slots.
+The updated hook preserved `off` even with `CODEMAP_FULL=1`. The resident
+server kept the previous graph on failure and reloaded once on success.
+
 **0.0.55 — the release check, pre-registered before the upload (2026-12-12).** R1-C98.
 Build from a clean checkout and check both distributions with `twine check --strict`.
 Match the wheel and sdist SHA-256 digests against PyPI. In clean environments
