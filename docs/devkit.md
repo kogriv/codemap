@@ -18,7 +18,7 @@ codemap devkit update                                       # bring it to the in
 | `.mcp.json` → `mcpServers.codemap` | `serve --mcp --watch` on the repository's graph, for Claude Code | on |
 | `.codex/config.toml` | the same server for Codex (trusted projects only) | `--codex` |
 | `codemap.toml` `[architecture]` | a starter contract **written from the graph**: `no_cycles` and `no_type_only_cycles` where they hold today, and the `allowed` ratchet. The gate starts green and turns red on a new problem, never an old one | on, when the file has no `[architecture]` |
-| git `post-commit` | rebuilds the graph after each commit in the background (incremental, a full `--deep` build daily, one at a time, its own process group), then the hooks' digest | on; `--no-hook` |
+| git `post-commit` | when enabled, rebuilds the graph after commits (incremental, a full `--deep` build daily, one writer at a time), then updates the hooks' digest | background by default, `--no-hook` skips installation |
 | `.claude/settings.json` hooks | SessionStart: one paragraph with the graph's currency and the rule. PostToolUse on Edit/Write: what imports the edited module and which of its functions have callers elsewhere | `--claude-hooks` |
 | CI | `.github/workflows/codemap.yml`, or `.gitlab/codemap-ci.yml` to `include:` — build and `check --require-contract` | `--ci github\|gitlab` |
 | `.codemap-devkit.json` | the devkit version and the hash of everything it wrote — **commit it** | always |
@@ -35,6 +35,53 @@ otherwise the note says why (another version, or how many files changed); rebuil
 
 The pin (the codemap executable in `.mcp.json` and in the post-commit hook) is the project's: `update` keeps it,
 `update --repin`, run by the new codemap, moves both.
+
+## Choosing how commits rebuild the graph
+
+The managed **v10** hook reads `git config --local --get codemap.hookMode` at each invocation.
+This setting belongs to the clone and is shared by its linked worktrees. Neither `init` nor `update`
+changes it. Choose one of these commands in the checkout.
+
+| Command | What the v10 hook does |
+|---|---|
+| `git config --local codemap.hookMode background` | Returns without waiting for publication. This is also the default when the key is unset. |
+| `git config --local codemap.hookMode foreground` | Waits for the rebuild and publication diagnostics before Git returns. |
+| `git config --local codemap.hookMode off` | Skips the build and index, even with `CODEMAP_FULL=1`. Work already started can still finish. |
+
+Values must match exactly. An empty value, a different spelling or a failed config read skips both steps.
+Use `git config --local --unset-all codemap.hookMode` to restore the default. Background mode puts the
+supervisor in its own process group so it can survive cleanup of Git's group. A runner that terminates the
+whole session or job can still stop it. Use foreground mode or a separate build job on those runners.
+
+The hook is tested on Linux with Bash, util-linux `flock` and GNU coreutils.
+Check `.codemap/rebuild.log` for a `START` line and the outcome. A missing
+completion can mean a build is still running or the supervisor was stopped.
+Read `.codemap/rebuild.log.err` for the latest pass. A build or publication
+failure leaves the previous graph in service. An index failure after
+publication affects the hooks' digest, which `codemap devkit index` can
+refresh. A completed Git commit alone does not certify publication.
+Check `stats` for `currency.status` before using the graph. After an interrupted
+pass, rebuild from the intended sources on an approved build host. A
+`graph.next.json` file may still contain the previous incremental input.
+
+**Migrating from v9 or earlier.** Older hooks ignore this setting. Set your preference before the next
+commit, install a codemap with devkit v10 or later, then run `codemap devkit update` and
+`codemap devkit status` in each clone. Check the hook itself even if the tracked devkit version is current.
+An ordinary update installs a missing managed hook and upgrades an untouched one. For an edited hook,
+review the diff and merge the changes. For a foreign hook, check whether it calls the updated
+`.codemap/devkit/post-commit`. The setting controls only the managed code.
+
+`codemap devkit status --format json` reports the requested `hook_mode` (including `invalid` or `error`), the managed
+template's `hook_status` and recovery steps in `hook_advice`. A `current` template matches the rendered
+file. Status cannot guarantee Git invokes it. An invalid value makes status exit 1. A read error is
+reported without changing the existing exit code. A deliberate `off` or a disabled installation is fine.
+
+**Manual deployments.** On first install, use `codemap devkit init --package src/mypkg --no-hook --no-build`
+to skip hook installation and the initial graph build. The local mode alone does not skip that initial build.
+Repeating `init --no-hook` preserves the recorded installation choice and leaves existing hooks in place.
+Use `off` with v10+ to stop future automatic builds. Keep your existing manual build and deployment
+procedure, including copying the graph and its matching `.meta.json` together. The hook never starts SSH
+or deploys a remote graph automatically.
 
 ## The one rule for touching files
 

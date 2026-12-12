@@ -1,0 +1,37 @@
+{
+  "control": {
+    "graph.json": "5720b1725fec299a701cb564b327cb3dc0a7964f35bfe7b927af1200705ed5aa",
+    "graph.json.meta.json": "f9ccd801126e3c945c170a9c19fbd4ce3b4768586004b24782db3b0dcd9bb261",
+    "graph.next.json": null,
+    "graph.next.json.meta.json": null,
+    "rebuild.log": "0874e162b2492d114ff718edee46c7ec5d37a683c562922634fd530137bf4e65",
+    "scope": "sha256r:54cc451cd4bd8e4ae58d5be09e359d2c7a3c5a2b59088e160d73dd0b20247319"
+  },
+  "expected_outcome": true,
+  "mode": "live",
+  "protocol": "2025-11-25",
+  "published": {
+    "currency": "current",
+    "graph.json": "b04cabfc06456c4686040f09fcb30bf887e145e73be4a9d368daa1457d8eedee",
+    "graph.json.meta.json": "9c452050f8f3fa6a3f5a7996e1161dbe039095e9b9809e7f9a59973b264e4eb9",
+    "graph.next.json": null,
+    "graph.next.json.meta.json": null,
+    "rebuild.log": "728db151aeee9b80108d1180de5633504b5cb3c22fe22e93f576f51ff47d6d4d",
+    "reloads": 1,
+    "scope": "sha256r:0bfeb0bbc198dd70af186edb40eaff928febccd9451a982b2c377194b53a3587",
+    "symbol": "pkg.m.added"
+  },
+  "refused": {
+    "attempted": "not_found",
+    "build_exit": 2,
+    "currency": "behind",
+    "graph.json": "5720b1725fec299a701cb564b327cb3dc0a7964f35bfe7b927af1200705ed5aa",
+    "graph.json.meta.json": "f9ccd801126e3c945c170a9c19fbd4ce3b4768586004b24782db3b0dcd9bb261",
+    "graph.next.json": "5720b1725fec299a701cb564b327cb3dc0a7964f35bfe7b927af1200705ed5aa",
+    "graph.next.json.meta.json": "f9ccd801126e3c945c170a9c19fbd4ce3b4768586004b24782db3b0dcd9bb261",
+    "pair_unchanged": true,
+    "rebuild.log": "b183dd05b6a803fbda81d72561f82cd789de0153a45da763361c0eeffaf4896f",
+    "reloads": 0
+  },
+  "stage": "done"
+}

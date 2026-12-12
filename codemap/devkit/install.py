@@ -266,6 +266,21 @@ def git_hooks_dir(root: Path) -> Path | None:
     return p if p.is_absolute() else root / p
 
 
+def _hook_mode(root: Path) -> str:
+    """Read the request only. Git adds one newline, any other whitespace belongs to the value."""
+    try:
+        result = subprocess.run(["git", "config", "--local", "--get", "codemap.hookMode"],
+                                cwd=root, capture_output=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return "error"
+    if result.returncode == 1:
+        return "background"
+    if result.returncode:
+        return "error"
+    value = result.stdout.removesuffix(b"\n")
+    return value.decode("ascii") if value in (b"background", b"foreground", b"off") else "invalid"
+
+
 @dataclass
 class Item:
     key: str
@@ -505,6 +520,10 @@ def init(root: Path, *, package: str, consumers: list[str], docs: list[str], age
         print(f"The devkit is already installed here (v{st.get('devkit_version')}); running `update` with the "
               "options given now added to the recorded ones.\n")
         opts = st.setdefault("options", {})
+        if not hook and opts.get("hook", True):
+            print("--no-hook is install-only. This update keeps the recorded hook option. "
+                  "To skip future builds with the managed v10+ hook, run "
+                  "`git config --local codemap.hookMode off`. Older or custom hooks may ignore it.\n")
         opts["claude_hooks"] = opts.get("claude_hooks") or claude_hooks
         opts["codex"] = opts.get("codex") or codex
         opts["ci"] = ci or opts.get("ci")
@@ -544,9 +563,7 @@ def init(root: Path, *, package: str, consumers: list[str], docs: list[str], age
             if not ok:
                 notes.append(f"graph build FAILED — {err.splitlines()[-1] if err else 'no message'}")
             else:
-                # The hook's --deep rebuild is promised only where there is a hook (tgsh-26, 23.11).
-                deep = ("the post-commit hook builds --deep" if hook
-                        else "no hook: `codemap build … --deep` or `codemap refresh` by hand")
+                deep = "for a deep graph run `codemap build … --deep`"
                 notes.append(f"graph rebuilt ({unfit}; fast tier — {deep})"
                              if graph.is_file() and unfit != "there is no graph"
                              else f"graph built (fast tier; {deep})")
@@ -683,6 +700,38 @@ def _pin_and_version(root: Path, st: dict, repin: bool,
     return running_pin(), _version()
 
 
+def _hook_status(root: Path, st: dict, outcomes: list[Outcome]) -> tuple[str, str, list[str]]:
+    mode = _hook_mode(root)
+    hook = next((o for o in outcomes if o.key == "hook"), None)
+    if hook is None:
+        state = "unavailable" if st.get("options", {}).get("hook", True) else "disabled"
+    elif hook.status == "foreign→alt":
+        state = "foreign"
+    else:
+        state = hook.status
+    advice = []
+    if mode in ("invalid", "error"):
+        advice.append("The v10+ hook skips builds and indexing. Check local Git config and choose "
+                      "background, foreground or off, e.g. `git config --local codemap.hookMode off`.")
+    elif mode == "off":
+        advice.append("Off skips new v10+ hook builds and indexing. To resume, run "
+                      "`git config --local codemap.hookMode background`.")
+    if state in ("missing", "outdated"):
+        advice.append("Run `codemap devkit update` to install the current hook. "
+                      "Hooks before v10 ignore codemap.hookMode.")
+    elif state == "foreign":
+        advice.append(f"Check whether the existing hook calls the current {HOOK_ALT} before relying on this mode.")
+    elif state == "edited":
+        advice.append("Review the hook diff and merge the v10+ mode handling before relying on this mode.")
+    elif state == "disabled":
+        advice.append("Hook installation is disabled. Check any existing hook separately or rebuild manually.")
+    elif state == "unavailable":
+        advice.append("Cannot locate Git hooks. Check the checkout or rebuild manually.")
+    elif hook is not None and not os.access(root / hook.path, os.X_OK):
+        advice.append(f"Git may skip this hook. Check execute permission on {hook.path}.")
+    return mode, state, advice
+
+
 def status(root: Path, fmt: str = "text") -> int:
     from codemap.devkit.hooks import currency_line
     root = root.resolve()
@@ -698,24 +747,32 @@ def status(root: Path, fmt: str = "text") -> int:
     its, notes = items(root, st, pin, version)
     notes = pin_notes + notes
     outcomes = [process(root, st, it, write=False, force=False) for it in its]
+    mode, hook_status, advice = _hook_status(root, st, outcomes)
     installed = st.get("devkit_version")
     behind = installed != DEVKIT_VERSION
     pv = pin_version(pin)
     mcp_ok = pin_has_mcp(pin)
+    # Only mention automatic refresh in the first-build hint for a matching, enabled hook.
+    automatic = hook_status == "current" and mode in ("background", "foreground")
+    graph_state = st if automatic else {**st, "options": {**st.get("options", {}), "hook": False}}
     info = [f"devkit: v{installed} in this repository, v{DEVKIT_VERSION} in the installed codemap "
             f"({_version()})" + (" — `codemap devkit update`" if behind else ""),
             f"pin: {shlex.join(pin)} → codemap {pv or 'not runnable'}"
             + ("" if pv is None or pv == _version() else f" (the installed codemap is {_version()}; "
                "moving the pin is this project's decision: `codemap devkit update --repin`)"),
-            f"graph: {currency_line(root, st)}"]
+            f"codemap.hookMode (requested): {mode} — managed post-commit hook: {hook_status}",
+            *advice,
+            f"graph: {currency_line(root, graph_state)}"]
     if mcp_ok is False:
         info.append("MCP: the pinned interpreter cannot import `mcp` — `serve --mcp` will not start; "
                     "install the extra: `pip install 'codmap[mcp]'`")
     attention = behind or any(o.attention for o in outcomes) or pv is None or mcp_ok is False
+    attention = attention or mode == "invalid"
     if fmt == "json":
         print(json.dumps({"installed": True, "devkit_version": installed,
                           "devkit_available": DEVKIT_VERSION, "pin": pin, "pin_version": pv,
                           "mcp_importable": mcp_ok,
+                          "hook_mode": mode, "hook_status": hook_status, "hook_advice": advice,
                           "artifacts": [{"key": o.key, "path": o.path, "status": o.status} for o in outcomes],
                           "needs_attention": attention}, indent=2))
     else:

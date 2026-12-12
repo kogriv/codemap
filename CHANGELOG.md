@@ -5,6 +5,13 @@ the graph JSON has its own `SCHEMA_VERSION` (`codemap/model.py`), noted per entr
 
 ## [Unreleased]
 
+### Fixed
+- **Post-commit publication** (R1-C156, devkit v10). The background
+  supervisor now runs in a separate process group from Git. A local
+  `codemap.hookMode` setting can disable rebuilding or wait for publication.
+  Run `codemap devkit update` with the new devkit and check the installed
+  hook. Earlier templates ignore the setting. [Modes and migration](docs/devkit.md#choosing-how-commits-rebuild-the-graph).
+
 ## [0.0.55] - 2026-12-12
 
 **MCP answer format 13**, graph schema **0.13**, devkit **v9** remain unchanged.

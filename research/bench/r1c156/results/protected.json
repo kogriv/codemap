@@ -1,0 +1,36 @@
+{
+  "after": {
+    "graph.json": "10c355d2447cf77d4bc8302d52b27fc48e84137a586e633a7cc073719462a4ae",
+    "graph.json.meta.json": "44e80cf03411946a654d9b0fde14d589d4f5a35af3991630908839f3308759c7",
+    "graph.next.json": null,
+    "graph.next.json.meta.json": null,
+    "rebuild.log": "298c93f6ad86f648a648682d0cdc92aba3014561eafb143cf998a74bd95a6300"
+  },
+  "before_release": {
+    "graph.json": "75216d2d158f1ea9944198831ffcb2014d61dae72c5de045b876f64a26c5889b",
+    "graph.json.meta.json": "a38f43c6a9cc07f7040db0c14bc9de531b9a69e8166739c1add9eac66678c722",
+    "graph.next.json": "75216d2d158f1ea9944198831ffcb2014d61dae72c5de045b876f64a26c5889b",
+    "graph.next.json.meta.json": "a38f43c6a9cc07f7040db0c14bc9de531b9a69e8166739c1add9eac66678c722",
+    "rebuild.log": "0e454f585a6ac6cd2a7342dc0bbe99540c31ddc4a0c8c97fda0755d2e2784d32"
+  },
+  "build_separate_group": true,
+  "control": {
+    "graph.json": "75216d2d158f1ea9944198831ffcb2014d61dae72c5de045b876f64a26c5889b",
+    "graph.json.meta.json": "a38f43c6a9cc07f7040db0c14bc9de531b9a69e8166739c1add9eac66678c722",
+    "graph.next.json": null,
+    "graph.next.json.meta.json": null,
+    "rebuild.log": "15209875abe71907a6fb639fa97f69d1e8f050dd11c221253d1391a3a67c530a"
+  },
+  "devkit": 10,
+  "expected_outcome": true,
+  "git_exited_before_reap": true,
+  "git_group_signalled": false,
+  "log_unchanged": false,
+  "mode": "protected",
+  "pair_unchanged": false,
+  "stage": "done",
+  "supervisor_adopted": true,
+  "supervisor_exit": 0,
+  "supervisor_in_git_group": false,
+  "version": "0.0.55"
+}
